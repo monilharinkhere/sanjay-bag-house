@@ -128,6 +128,11 @@ class Product extends Model
             ->whereIn('visibility', ['visible', 'catalog']);
     }
 
+    public function scopePublished(Builder $query): Builder
+    {
+        return $this->scopePublishedForStorefront($query);
+    }
+
     public function isOnSale(): bool
     {
         if ($this->sale_price === null || (float) $this->sale_price <= 0 || (float) $this->sale_price >= (float) $this->regular_price) {

@@ -39,4 +39,14 @@ class AuditLogService
             return null;
         }
     }
+
+    public function record(
+        string $action,
+        string $module,
+        string $description,
+        ?Model $subject = null,
+        array $properties = []
+    ): ?AdminActivityLog {
+        return self::log($action, $module, $description, $subject, $properties);
+    }
 }

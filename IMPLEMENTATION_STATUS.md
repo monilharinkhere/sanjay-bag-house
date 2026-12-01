@@ -35,11 +35,11 @@
   - AJAX Cart Drawer, coupon validation, PIN-code & zone shipping calculator, GST tax engine.
   - COD, Manual Bank/UPI, Razorpay & Stripe verified gateway drivers + webhooks.
   - 11-status Order Lifecycle, manual orders, GST invoices, packing slips, returns & refunds with stock restoration.
-- [ ] **Phase 7 — Marketing, CMS, Navigation, SEO & Notifications** (In Progress)
+- [x] **Phase 7 — Marketing, CMS, Navigation, SEO & Notifications**
   - Coupons, Flash Sales, Promotional Banners, Newsletter & Abandoned Carts.
   - CMS Pages, Legal Policies, Blog, FAQs & Contact Inbox.
   - Nested Navigation & Mega Menu builder, XML Sitemap, Robots.txt, 301/302 Redirects & Email/In-App Notifications.
-- [ ] **Phase 8 — Web Installer Wizard, Backups, Automated Tests & Hostinger Deployment**
+- [ ] **Phase 8 — Web Installer Wizard, Backups, Automated Tests & Hostinger Deployment** (In Progress)
   - 7-step browser Installation Wizard with automatic lock.
   - Database backups, health check, cache/log maintenance & optional Demo Data installer/cleaner.
   - Comprehensive PHPUnit Feature & Unit tests, precompiled Vite assets, Hostinger deployment scripts & full documentation.

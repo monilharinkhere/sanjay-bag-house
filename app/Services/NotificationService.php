@@ -68,4 +68,22 @@ class NotificationService
             // Never fail checkout/status transition if upstream SMTP server is unreachable
         }
     }
+
+    public function notifyAdmins(
+        string $eventKey,
+        string $title,
+        string $message,
+        ?string $actionUrl = null,
+        string $severity = 'info'
+    ): SystemNotification {
+        return SystemNotification::create([
+            'audience' => 'admin',
+            'event_type' => $eventKey,
+            'title' => $title,
+            'message' => $message,
+            'action_url' => $actionUrl,
+            'severity' => $severity,
+            'created_at' => now(),
+        ]);
+    }
 }

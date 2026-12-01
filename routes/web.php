@@ -2,14 +2,19 @@
 
 use App\Http\Controllers\Admin\BuilderController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\MarketingController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\NavigationController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\ShippingController;
 use App\Http\Controllers\Admin\ThemeController;
@@ -17,6 +22,7 @@ use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CheckoutController;
+use App\Http\Controllers\Storefront\ContentController;
 use App\Http\Controllers\Storefront\CustomerAccountController;
 use App\Http\Controllers\Storefront\StorefrontController;
 use Illuminate\Support\Facades\Route;
@@ -55,6 +61,17 @@ Route::post('/checkout/razorpay/{orderNumber}/verify', [CheckoutController::clas
 Route::get('/checkout/stripe/{orderNumber}/return', [CheckoutController::class, 'stripeReturn'])->name('checkout.stripe.return');
 Route::post('/webhooks/razorpay', [CheckoutController::class, 'razorpayWebhook'])->name('webhooks.razorpay');
 Route::post('/webhooks/stripe', [CheckoutController::class, 'stripeWebhook'])->name('webhooks.stripe');
+
+// CMS Pages, Editorial Journal, FAQs, Contact, Newsletter, Sitemap & Robots
+Route::get('/page/{slug}', [ContentController::class, 'page'])->name('page.show');
+Route::get('/blog', [ContentController::class, 'blogIndex'])->name('blog.index');
+Route::get('/blog/{slug}', [ContentController::class, 'blogShow'])->name('blog.show');
+Route::get('/faq', [ContentController::class, 'faq'])->name('faq');
+Route::get('/contact', [ContentController::class, 'contact'])->name('contact');
+Route::post('/contact', [ContentController::class, 'submitContact'])->middleware('throttle:10,1')->name('contact.submit');
+Route::post('/newsletter/subscribe', [ContentController::class, 'subscribeNewsletter'])->middleware('throttle:15,1')->name('newsletter.subscribe');
+Route::get('/sitemap.xml', [ContentController::class, 'sitemap'])->name('sitemap.xml');
+Route::get('/robots.txt', [ContentController::class, 'robots'])->name('robots.txt');
 
 // Authenticated Customer Account Portal
 Route::middleware('auth')->prefix('account')->name('account.')->group(function () {
@@ -158,6 +175,43 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/shipping/zones/{zone}/methods', [ShippingController::class, 'storeMethod'])->middleware('admin:shipping.create')->name('shipping.methods.store');
         Route::delete('/shipping/methods/{method}', [ShippingController::class, 'destroyMethod'])->middleware('admin:shipping.delete')->name('shipping.methods.destroy');
 
+        // Marketing: Coupons, Flash Sales, Banners, Newsletter & Abandoned Carts
+        Route::get('/marketing', [MarketingController::class, 'index'])->middleware('admin:marketing.view')->name('marketing.index');
+        Route::post('/marketing/coupons', [MarketingController::class, 'storeCoupon'])->middleware('admin:marketing.create')->name('marketing.coupons.store');
+        Route::post('/marketing/coupons/{coupon}/toggle', [MarketingController::class, 'toggleCoupon'])->middleware('admin:marketing.edit')->name('marketing.coupons.toggle');
+        Route::delete('/marketing/coupons/{coupon}', [MarketingController::class, 'destroyCoupon'])->middleware('admin:marketing.delete')->name('marketing.coupons.destroy');
+        Route::post('/marketing/flash-sales', [MarketingController::class, 'storeFlashSale'])->middleware('admin:marketing.create')->name('marketing.flash-sales.store');
+        Route::delete('/marketing/flash-sales/{flashSale}', [MarketingController::class, 'destroyFlashSale'])->middleware('admin:marketing.delete')->name('marketing.flash-sales.destroy');
+        Route::post('/marketing/banners', [MarketingController::class, 'storeBanner'])->middleware('admin:marketing.create')->name('marketing.banners.store');
+        Route::delete('/marketing/banners/{banner}', [MarketingController::class, 'destroyBanner'])->middleware('admin:marketing.delete')->name('marketing.banners.destroy');
+        Route::get('/marketing/subscribers/export', [MarketingController::class, 'exportSubscribersCsv'])->middleware('admin:marketing.export')->name('marketing.subscribers.export');
+
+        // CMS Pages, Legal Policies, Blog, FAQs & Contact Inbox
+        Route::get('/cms', [CmsController::class, 'index'])->middleware('admin:cms.view')->name('cms.index');
+        Route::post('/cms/pages', [CmsController::class, 'savePage'])->middleware('admin:cms.edit')->name('cms.pages.save');
+        Route::delete('/cms/pages/{page}', [CmsController::class, 'destroyPage'])->middleware('admin:cms.delete')->name('cms.pages.destroy');
+        Route::post('/cms/posts', [CmsController::class, 'savePost'])->middleware('admin:cms.edit')->name('cms.posts.save');
+        Route::delete('/cms/posts/{post}', [CmsController::class, 'destroyPost'])->middleware('admin:cms.delete')->name('cms.posts.destroy');
+        Route::post('/cms/faqs', [CmsController::class, 'storeFaq'])->middleware('admin:cms.create')->name('cms.faqs.store');
+        Route::delete('/cms/faqs/{faq}', [CmsController::class, 'destroyFaq'])->middleware('admin:cms.delete')->name('cms.faqs.destroy');
+        Route::post('/cms/submissions/{submission}', [CmsController::class, 'updateSubmission'])->middleware('admin:cms.edit')->name('cms.submissions.update');
+
+        // Navigation Menus & Mega Menu Builder
+        Route::get('/navigation', [NavigationController::class, 'index'])->middleware('admin:navigation.view')->name('navigation.index');
+        Route::post('/navigation/{menu}/items', [NavigationController::class, 'storeItem'])->middleware('admin:navigation.create')->name('navigation.items.store');
+        Route::delete('/navigation/items/{item}', [NavigationController::class, 'destroyItem'])->middleware('admin:navigation.delete')->name('navigation.items.destroy');
+
+        // SEO Defaults, Sitemap, Robots.txt & 301/302 Redirects
+        Route::get('/seo', [SeoController::class, 'index'])->middleware('admin:seo.view')->name('seo.index');
+        Route::post('/seo/defaults', [SeoController::class, 'updateDefaults'])->middleware('admin:seo.edit')->name('seo.defaults');
+        Route::post('/seo/redirects', [SeoController::class, 'storeRedirect'])->middleware('admin:seo.create')->name('seo.redirects.store');
+        Route::delete('/seo/redirects/{redirect}', [SeoController::class, 'destroyRedirect'])->middleware('admin:seo.delete')->name('seo.redirects.destroy');
+
+        // Notifications & Email Templates
+        Route::get('/notifications', [NotificationController::class, 'index'])->middleware('admin:notifications.view')->name('notifications.index');
+        Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])->middleware('admin:notifications.edit')->name('notifications.mark-all-read');
+        Route::put('/notifications/templates/{template}', [NotificationController::class, 'updateTemplate'])->middleware('admin:notifications.edit')->name('notifications.templates.update');
+
         // Media Library
         Route::get('/media', [MediaController::class, 'index'])->middleware('admin:media.view')->name('media.index');
         Route::post('/media', [MediaController::class, 'store'])->middleware('admin:media.create')->name('media.store');
@@ -198,3 +252,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/security/2fa/disable', [RoleController::class, 'disableTwoFactor'])->name('security.2fa.disable');
     });
 });
+
+Route::fallback(fn () => response()->view('errors.404', [], 404));
+
