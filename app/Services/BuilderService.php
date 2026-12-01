@@ -325,7 +325,7 @@ class BuilderService
 
         switch ($section->section_type) {
             case 'featured_products':
-                $items = Product::publishedForStorefront()->with(['primaryCategory', 'variants'])->where('is_featured', true)->orderBy('sort_order')->limit($limit)->get();
+                $items = Product::publishedForStorefront()->with(['primaryCategory', 'variants'])->where('is_featured', true)->orderByDesc('sales_count')->latest()->limit($limit)->get();
                 if ($items->isEmpty()) {
                     $items = Product::publishedForStorefront()->with(['primaryCategory', 'variants'])->latest()->limit($limit)->get();
                 }
@@ -353,7 +353,7 @@ class BuilderService
                 if (! empty($content['category_id'])) {
                     $q->where('primary_category_id', (int) $content['category_id']);
                 }
-                $extra['products'] = $q->orderBy('sort_order')->latest()->limit($limit)->get();
+                $extra['products'] = $q->orderByDesc('sales_count')->latest()->limit($limit)->get();
                 break;
 
             case 'category_showcase':
@@ -365,7 +365,7 @@ class BuilderService
                 break;
 
             case 'brand_showcase':
-                $extra['brands'] = Brand::where('is_visible', true)->orderBy('sort_order')->limit(8)->get();
+                $extra['brands'] = Brand::where('is_active', true)->orderBy('sort_order')->limit(8)->get();
                 break;
 
             case 'customer_reviews':

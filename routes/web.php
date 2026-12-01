@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CmsController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\MaintenanceController;
 use App\Http\Controllers\Admin\MarketingController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\NavigationController;
@@ -20,12 +21,22 @@ use App\Http\Controllers\Admin\ShippingController;
 use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\CustomerAuthController;
+use App\Http\Controllers\InstallerController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\ContentController;
 use App\Http\Controllers\Storefront\CustomerAccountController;
 use App\Http\Controllers\Storefront\StorefrontController;
 use Illuminate\Support\Facades\Route;
+
+// Guided Browser Installation Wizard (Auto-locked via CheckInstalled once installed.lock exists)
+Route::prefix('install')->name('install.')->group(function () {
+    Route::get('/', [InstallerController::class, 'index'])->name('index');
+    Route::post('/test-db', [InstallerController::class, 'testDatabase'])->name('test-db');
+    Route::post('/env', [InstallerController::class, 'saveEnvironment'])->name('env');
+    Route::post('/migrate', [InstallerController::class, 'runMigrations'])->name('migrate');
+    Route::post('/finalize', [InstallerController::class, 'finalize'])->name('finalize');
+});
 
 // Storefront Public Catalog, Instant Search, Quick View & Wishlist
 Route::get('/', [StorefrontController::class, 'home'])->name('home');
@@ -162,6 +173,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/orders/{order}/payment', [OrderController::class, 'recordPayment'])->middleware('admin:orders.edit')->name('orders.payment');
         Route::post('/orders/{order}/notes', [OrderController::class, 'addNote'])->middleware('admin:orders.edit')->name('orders.notes');
         Route::get('/orders/{order}/packing-slip', [OrderController::class, 'packingSlip'])->middleware('admin:orders.view')->name('orders.packing-slip');
+        Route::get('/returns', [OrderController::class, 'index'])->middleware('admin:orders.view')->name('returns.index');
         Route::post('/returns/{returnRequest}/process', [OrderController::class, 'processReturn'])->middleware('admin:orders.edit')->name('returns.process');
 
         // Modular Payment Gateways
@@ -250,6 +262,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/security/2fa', [RoleController::class, 'securitySettings'])->name('security.2fa');
         Route::post('/security/2fa/enable', [RoleController::class, 'enableTwoFactor'])->name('security.2fa.enable');
         Route::post('/security/2fa/disable', [RoleController::class, 'disableTwoFactor'])->name('security.2fa.disable');
+
+        // System Maintenance, Portable Backups & Safe Demo Data Manager
+        Route::get('/maintenance', [MaintenanceController::class, 'index'])->middleware('admin:backups.view')->name('maintenance.index');
+        Route::post('/maintenance/backups', [MaintenanceController::class, 'createBackup'])->middleware('admin:backups.create')->name('maintenance.backups.store');
+        Route::get('/maintenance/backups/{backup}/download', [MaintenanceController::class, 'downloadBackup'])->middleware('admin:backups.view')->name('maintenance.backups.download');
+        Route::delete('/maintenance/backups/{backup}', [MaintenanceController::class, 'destroyBackup'])->middleware('admin:backups.delete')->name('maintenance.backups.destroy');
+        Route::post('/maintenance/clear-caches', [MaintenanceController::class, 'clearCaches'])->middleware('admin:settings.edit')->name('maintenance.clear-caches');
+        Route::post('/maintenance/demo/install', [MaintenanceController::class, 'installDemo'])->middleware('admin:backups.create')->name('maintenance.demo.install');
+        Route::post('/maintenance/demo/purge', [MaintenanceController::class, 'purgeDemo'])->middleware('admin:backups.delete')->name('maintenance.demo.purge');
     });
 });
 

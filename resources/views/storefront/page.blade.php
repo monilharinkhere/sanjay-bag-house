@@ -3,9 +3,9 @@
 @section('meta_description', (string) ($page->meta_description ?: ($page->excerpt ?: $siteSettings['store_description'])))
 
 @section('content')
-@if($page->template === 'builder' && $sections->isNotEmpty())
-    @foreach($sections as $section)
-        @include('storefront.partials.builder-section', ['section' => $section])
+@if($page->template === 'builder' && $blocks->isNotEmpty())
+    @foreach($blocks as $block)
+        @include('storefront.partials.builder-section', ['block' => $block])
     @endforeach
 @else
     <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">

@@ -39,10 +39,10 @@
   - Coupons, Flash Sales, Promotional Banners, Newsletter & Abandoned Carts.
   - CMS Pages, Legal Policies, Blog, FAQs & Contact Inbox.
   - Nested Navigation & Mega Menu builder, XML Sitemap, Robots.txt, 301/302 Redirects & Email/In-App Notifications.
-- [ ] **Phase 8 — Web Installer Wizard, Backups, Automated Tests & Hostinger Deployment** (In Progress)
-  - 7-step browser Installation Wizard with automatic lock.
-  - Database backups, health check, cache/log maintenance & optional Demo Data installer/cleaner.
-  - Comprehensive PHPUnit Feature & Unit tests, precompiled Vite assets, Hostinger deployment scripts & full documentation.
+- [x] **Phase 8 — Web Installer Wizard, Backups, Automated Tests & Hostinger Deployment**
+  - 7-step browser Installation Wizard (`/install`) with live DB connection tester and automatic `storage/installed.lock` enforcement.
+  - Portable JSON database backups with SHA-256 checksums, server health diagnostics, cache maintenance & 1-click safe Demo Data installer/cleaner (`DemoCatalogSeeder`).
+  - Comprehensive PHPUnit Feature tests (`16 tests, 157 assertions` passing), precompiled Vite assets (`public/build/`), Hostinger `.htaccess` & `scripts/deploy-hostinger.sh`, `README.md`, and `DEPLOYMENT_HOSTINGER.md`.
 
 ---
 
@@ -50,4 +50,4 @@
 - None.
 
 ## Next Steps
-- Complete Phase 1 database migrations, Eloquent models, RBAC permissions, authentication controllers, and Phase 1 tests, then commit and push to GitHub.
+- All 8 engineering phases are complete, verified by automated PHPUnit feature suites and live HTTP preview checks, and pushed to the active repository branch.

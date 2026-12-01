@@ -10,6 +10,7 @@ use App\Models\Collection;
 use App\Models\ContactSubmission;
 use App\Models\Faq;
 use App\Models\NewsletterSubscriber;
+use App\Models\PageSection;
 use App\Models\Product;
 use App\Services\BuilderService;
 use App\Services\NotificationService;
@@ -25,11 +26,15 @@ class ContentController extends Controller
     {
         $page = CmsPage::published()->where('slug', $slug)->firstOrFail();
 
-        $sections = $page->template === 'builder'
-            ? $builder->publishedSections('page:'.$page->slug)
+        $blocks = $page->template === 'builder'
+            ? PageSection::where('page_key', 'page:'.$page->slug)
+                ->where('is_enabled', true)
+                ->orderBy('sort_order')
+                ->get()
+                ->map(fn ($s) => $builder->hydrateSectionData($s))
             : collect();
 
-        return view('storefront.page', compact('page', 'sections'));
+        return view('storefront.page', compact('page', 'blocks'));
     }
 
     public function blogIndex(Request $request): View
@@ -145,11 +150,11 @@ class ContentController extends Controller
             ['loc' => route('contact'), 'priority' => '0.6', 'changefreq' => 'monthly'],
         ];
 
-        foreach (Category::where('is_active', true)->get(['slug', 'updated_at']) as $cat) {
+        foreach (Category::where('is_visible', true)->get(['slug', 'updated_at']) as $cat) {
             $urls[] = ['loc' => route('category.show', $cat->slug), 'priority' => '0.8', 'lastmod' => $cat->updated_at?->toAtomString()];
         }
 
-        foreach (Collection::where('is_active', true)->get(['slug', 'updated_at']) as $col) {
+        foreach (Collection::where('is_visible', true)->get(['slug', 'updated_at']) as $col) {
             $urls[] = ['loc' => route('collection.show', $col->slug), 'priority' => '0.8', 'lastmod' => $col->updated_at?->toAtomString()];
         }
 

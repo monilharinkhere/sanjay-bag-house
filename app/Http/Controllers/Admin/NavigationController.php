@@ -24,8 +24,8 @@ class NavigationController extends Controller
             ? $menus->firstWhere('id', $request->integer('menu'))
             : $menus->first();
 
-        $categories = Category::where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug']);
-        $collections = Collection::where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug']);
+        $categories = Category::where('is_visible', true)->orderBy('name')->get(['id', 'name', 'slug']);
+        $collections = Collection::where('is_visible', true)->orderBy('name')->get(['id', 'name', 'slug']);
         $pages = CmsPage::published()->orderBy('title')->get(['id', 'title', 'slug']);
 
         return view('admin.navigation.index', compact('menus', 'activeMenu', 'categories', 'collections', 'pages'));

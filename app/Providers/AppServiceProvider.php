@@ -22,6 +22,16 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if (! $this->app->runningInConsole()) {
+            $req = request();
+            if (str_ends_with($req->getHost(), '.e2b.app') || $req->header('X-Forwarded-Proto') === 'https') {
+                \Illuminate\Support\Facades\URL::forceScheme('https');
+                if (str_ends_with($req->getHost(), '.e2b.app')) {
+                    config(['session.same_site' => 'none', 'session.secure' => true]);
+                }
+            }
+        }
+
         Paginator::useTailwind();
 
         Blade::directive('money', function (string $expression) {

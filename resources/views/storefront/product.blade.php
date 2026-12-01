@@ -210,8 +210,8 @@
                 <div x-show="tab === 'specs'" class="space-y-2 text-xs">
                     @forelse(($product->specifications ?? []) as $sk => $sv)
                         <div class="flex justify-between py-1.5 border-b theme-border">
-                            <span class="theme-muted">{{ $sk }}</span>
-                            <span class="font-medium">{{ $sv }}</span>
+                            <span class="theme-muted">{{ is_array($sv) ? ($sv['label'] ?? $sv['key'] ?? $sk) : $sk }}</span>
+                            <span class="font-medium">{{ is_array($sv) ? ($sv['value'] ?? '') : $sv }}</span>
                         </div>
                     @empty
                         <p class="theme-muted">Precision crafted to house standards.</p>

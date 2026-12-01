@@ -172,6 +172,11 @@ class SettingsService
         $this->flush();
     }
 
+    public function updateMany(array $pairs, ?int $userId = null): void
+    {
+        $this->setMany($pairs);
+    }
+
     public function seedDefaults(array $overrides = []): void
     {
         foreach (self::defaults() as $key => $meta) {
