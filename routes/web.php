@@ -6,12 +6,17 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\ShippingController;
 use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\CustomerAuthController;
+use App\Http\Controllers\Storefront\CartController;
+use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\CustomerAccountController;
 use App\Http\Controllers\Storefront\StorefrontController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +36,25 @@ Route::post('/wishlist/toggle', [StorefrontController::class, 'toggleWishlist'])
 Route::get('/track-order', [CustomerAccountController::class, 'trackOrder'])->name('order.track');
 Route::get('/api/search-suggest', [StorefrontController::class, 'searchSuggest'])->name('api.search-suggest');
 Route::get('/api/quick-view/{slug}', [StorefrontController::class, 'quickView'])->name('api.quick-view');
+
+// AJAX Shopping Cart, Coupons, Shipping Estimator & Secure Checkout
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::get('/cart/json', [CartController::class, 'json'])->name('cart.json');
+Route::post('/cart/items', [CartController::class, 'addItem'])->name('cart.items.store');
+Route::patch('/cart/items/{item}', [CartController::class, 'updateItem'])->name('cart.items.update');
+Route::delete('/cart/items/{item}', [CartController::class, 'removeItem'])->name('cart.items.destroy');
+Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->name('cart.coupon.apply');
+Route::delete('/cart/coupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
+Route::get('/cart/shipping-estimate', [CartController::class, 'shippingEstimate'])->name('cart.shipping-estimate');
+
+Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+Route::post('/checkout', [CheckoutController::class, 'placeOrder'])->name('checkout.place');
+Route::get('/checkout/confirmation/{orderNumber}', [CheckoutController::class, 'confirmation'])->name('checkout.confirmation');
+Route::get('/checkout/invoice/{orderNumber}', [CheckoutController::class, 'invoice'])->name('checkout.invoice');
+Route::post('/checkout/razorpay/{orderNumber}/verify', [CheckoutController::class, 'verifyRazorpay'])->name('checkout.razorpay.verify');
+Route::get('/checkout/stripe/{orderNumber}/return', [CheckoutController::class, 'stripeReturn'])->name('checkout.stripe.return');
+Route::post('/webhooks/razorpay', [CheckoutController::class, 'razorpayWebhook'])->name('webhooks.razorpay');
+Route::post('/webhooks/stripe', [CheckoutController::class, 'stripeWebhook'])->name('webhooks.stripe');
 
 // Authenticated Customer Account Portal
 Route::middleware('auth')->prefix('account')->name('account.')->group(function () {
@@ -108,6 +132,31 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/customers/export/csv', [CustomerController::class, 'exportCsv'])->middleware('admin:customers.export')->name('customers.export');
         Route::get('/customers/{customer}', [CustomerController::class, 'show'])->middleware('admin:customers.view')->name('customers.show');
         Route::put('/customers/{customer}', [CustomerController::class, 'update'])->middleware('admin:customers.edit')->name('customers.update');
+
+        // Orders, Manual Orders, Packing Slips & Returns
+        Route::get('/orders', [OrderController::class, 'index'])->middleware('admin:orders.view')->name('orders.index');
+        Route::get('/orders/create', [OrderController::class, 'create'])->middleware('admin:orders.create')->name('orders.create');
+        Route::post('/orders', [OrderController::class, 'store'])->middleware('admin:orders.create')->name('orders.store');
+        Route::get('/orders/export/csv', [OrderController::class, 'exportCsv'])->middleware('admin:orders.export')->name('orders.export');
+        Route::post('/orders/bulk', [OrderController::class, 'bulkAction'])->middleware('admin:orders.edit')->name('orders.bulk');
+        Route::get('/orders/{order}', [OrderController::class, 'show'])->middleware('admin:orders.view')->name('orders.show');
+        Route::post('/orders/{order}/status', [OrderController::class, 'updateStatus'])->middleware('admin:orders.edit')->name('orders.status');
+        Route::post('/orders/{order}/tracking', [OrderController::class, 'updateTracking'])->middleware('admin:orders.edit')->name('orders.tracking');
+        Route::post('/orders/{order}/payment', [OrderController::class, 'recordPayment'])->middleware('admin:orders.edit')->name('orders.payment');
+        Route::post('/orders/{order}/notes', [OrderController::class, 'addNote'])->middleware('admin:orders.edit')->name('orders.notes');
+        Route::get('/orders/{order}/packing-slip', [OrderController::class, 'packingSlip'])->middleware('admin:orders.view')->name('orders.packing-slip');
+        Route::post('/returns/{returnRequest}/process', [OrderController::class, 'processReturn'])->middleware('admin:orders.edit')->name('returns.process');
+
+        // Modular Payment Gateways
+        Route::get('/payments', [PaymentController::class, 'index'])->middleware('admin:payments.view')->name('payments.index');
+        Route::put('/payments/{paymentMethod}', [PaymentController::class, 'update'])->middleware('admin:payments.edit')->name('payments.update');
+
+        // Shipping Zones & Delivery Rates
+        Route::get('/shipping', [ShippingController::class, 'index'])->middleware('admin:shipping.view')->name('shipping.index');
+        Route::post('/shipping/zones', [ShippingController::class, 'storeZone'])->middleware('admin:shipping.create')->name('shipping.zones.store');
+        Route::delete('/shipping/zones/{zone}', [ShippingController::class, 'destroyZone'])->middleware('admin:shipping.delete')->name('shipping.zones.destroy');
+        Route::post('/shipping/zones/{zone}/methods', [ShippingController::class, 'storeMethod'])->middleware('admin:shipping.create')->name('shipping.methods.store');
+        Route::delete('/shipping/methods/{method}', [ShippingController::class, 'destroyMethod'])->middleware('admin:shipping.delete')->name('shipping.methods.destroy');
 
         // Media Library
         Route::get('/media', [MediaController::class, 'index'])->middleware('admin:media.view')->name('media.index');

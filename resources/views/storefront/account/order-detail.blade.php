@@ -49,7 +49,7 @@
                 <div class="flex justify-between font-bold text-sm pt-2 border-t theme-border"><span>Grand Total</span><span>@money((float) $order->grand_total)</span></div>
             </div>
 
-            @if(in_array($order->status, ['delivered', 'shipped']) && $order->returns->isEmpty())
+            @if(in_array($order->status, ['delivered', 'shipped']) && $order->returnRequests->isEmpty())
                 <form method="POST" action="{{ route('account.orders.return', $order) }}" class="p-6 border theme-border theme-surface space-y-3 text-xs">
                     @csrf
                     <h3 class="font-bold uppercase tracking-widest">Request Return / Exchange</h3>

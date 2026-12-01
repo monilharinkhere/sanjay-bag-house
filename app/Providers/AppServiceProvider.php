@@ -17,6 +17,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(SettingsService::class, fn () => new SettingsService);
         $this->app->singleton(ThemeService::class, fn () => new ThemeService);
+        $this->app->scoped(\App\Services\CartService::class, fn ($app) => new \App\Services\CartService($app->make(SettingsService::class)));
     }
 
     public function boot(): void

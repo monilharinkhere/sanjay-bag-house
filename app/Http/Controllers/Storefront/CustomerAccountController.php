@@ -34,7 +34,7 @@ class CustomerAccountController extends Controller
     public function orderDetail(Request $request, string $orderNumber): View
     {
         $user = $request->user();
-        $order = Order::with(['items', 'timelines' => fn ($q) => $q->where('is_customer_visible', true), 'returns'])
+        $order = Order::with(['items', 'timelines' => fn ($q) => $q->where('is_customer_visible', true), 'returnRequests'])
             ->where('order_number', $orderNumber)
             ->where(fn ($q) => $q->where('user_id', $user->id)->orWhere('customer_email', $user->email))
             ->firstOrFail();

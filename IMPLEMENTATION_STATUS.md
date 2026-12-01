@@ -31,11 +31,11 @@
   - Drag-and-drop Visual Website Builder with 27 section types, multiple layout variants, responsive live preview, draft/publish, templates & revision rollback.
 - [x] **Phase 5 — Luxury Storefront & Customer Experience**
   - Editorial storefront pages: Home, Shop, Category, Collection, Product Details (gallery, zoom, variants, reviews, JSON-LD), Instant Search, Quick View, Wishlist, Recently Viewed, Customer Account Dashboard, 404.
-- [ ] **Phase 6 — Cart, Checkout, Orders, Modular Payments & Shipping** (In Progress)
+- [x] **Phase 6 — Cart, Checkout, Orders, Modular Payments & Shipping**
   - AJAX Cart Drawer, coupon validation, PIN-code & zone shipping calculator, GST tax engine.
   - COD, Manual Bank/UPI, Razorpay & Stripe verified gateway drivers + webhooks.
   - 11-status Order Lifecycle, manual orders, GST invoices, packing slips, returns & refunds with stock restoration.
-- [ ] **Phase 7 — Marketing, CMS, Navigation, SEO & Notifications**
+- [ ] **Phase 7 — Marketing, CMS, Navigation, SEO & Notifications** (In Progress)
   - Coupons, Flash Sales, Promotional Banners, Newsletter & Abandoned Carts.
   - CMS Pages, Legal Policies, Blog, FAQs & Contact Inbox.
   - Nested Navigation & Mega Menu builder, XML Sitemap, Robots.txt, 301/302 Redirects & Email/In-App Notifications.
