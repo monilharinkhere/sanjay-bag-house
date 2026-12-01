@@ -4,39 +4,40 @@
 
 @section('content')
 <div x-data="{ mobileFilters: false }" class="store-container py-12 lg:py-16 space-y-10">
-    <!-- Breadcrumbs & Editorial Header -->
-    <div class="border-b theme-border pb-8 space-y-3">
-        <nav class="flex items-center gap-2 text-xs uppercase tracking-widest theme-muted">
-            <a href="{{ route('home') }}" class="hover:underline">Home</a>
+    <!-- Vibrant Editorial Header Banner -->
+    <div class="relative overflow-hidden rounded-3xl p-8 sm:p-12 text-white shadow-2xl space-y-4"
+         style="background: radial-gradient(circle at 88% 20%, rgba(251, 146, 60, 0.38), transparent 48%), linear-gradient(130deg, #141038 0%, #3730A3 52%, #9A3412 100%);">
+        <nav class="flex items-center gap-2 text-xs uppercase tracking-widest text-indigo-200/80 font-semibold">
+            <a href="{{ route('home') }}" class="hover:text-amber-300 transition">Home</a>
             <span>/</span>
             @if(!empty($activeCategory))
                 @foreach($activeCategory->breadcrumbs() as $bc)
-                    <a href="{{ route('category.show', $bc->slug) }}" class="hover:underline">{{ $bc->name }}</a>
+                    <a href="{{ route('category.show', $bc->slug) }}" class="hover:text-amber-300 transition">{{ $bc->name }}</a>
                     @if(!$loop->last)<span>/</span>@endif
                 @endforeach
             @else
-                <span>{{ $title }}</span>
+                <span class="text-amber-300">{{ $title }}</span>
             @endif
         </nav>
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div class="space-y-2 max-w-2xl">
-                <h1 class="font-editorial text-4xl sm:text-5xl font-semibold tracking-tight">{{ $title }}</h1>
+                <h1 class="font-editorial text-4xl sm:text-5xl font-bold tracking-tight">{{ $title }}</h1>
                 @if(!empty($subtitle))
-                    <p class="text-sm sm:text-base theme-muted leading-relaxed">{{ $subtitle }}</p>
+                    <p class="text-sm sm:text-base text-indigo-100/85 leading-relaxed">{{ $subtitle }}</p>
                 @endif
             </div>
             <div class="flex items-center gap-3">
-                <button @click="mobileFilters = !mobileFilters" class="lg:hidden px-4 py-2 border theme-border text-xs uppercase tracking-wider font-semibold cursor-pointer">
+                <button @click="mobileFilters = !mobileFilters" class="lg:hidden px-4 py-2 rounded-full bg-white/15 border border-white/25 text-xs uppercase tracking-wider font-bold cursor-pointer">
                     Filters
                 </button>
                 <form method="GET" class="flex items-center gap-2">
                     @foreach(request()->except('sort', 'page') as $k => $v)
                         @if(is_scalar($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
                     @endforeach
-                    <label class="text-xs uppercase tracking-wider theme-muted">Sort:</label>
-                    <select name="sort" onchange="this.form.submit()" class="border theme-border theme-surface px-3 py-2 text-xs font-medium focus:outline-none">
+                    <label class="text-xs uppercase tracking-wider text-indigo-200/85 font-semibold">Sort:</label>
+                    <select name="sort" onchange="this.form.submit()" class="rounded-full border border-white/25 bg-white/15 backdrop-blur-md text-white px-4 py-2 text-xs font-semibold focus:outline-none">
                         @foreach(['featured' => 'Curated Featured', 'newest' => 'Newest Arrivals', 'price_asc' => 'Price: Low to High', 'price_desc' => 'Price: High to Low', 'best_selling' => 'Best Selling', 'rating' => 'Highest Rated'] as $sk => $sl)
-                            <option value="{{ $sk }}" @selected(request('sort', 'featured') === $sk)>{{ $sl }}</option>
+                            <option value="{{ $sk }}" class="text-slate-900" @selected(request('sort', 'featured') === $sk)>{{ $sl }}</option>
                         @endforeach
                     </select>
                 </form>
@@ -44,9 +45,9 @@
         </div>
 
         @if(!empty($activeCategory) && $activeCategory->children->isNotEmpty())
-            <div class="flex flex-wrap gap-2 pt-3">
+            <div class="flex flex-wrap gap-2 pt-2">
                 @foreach($activeCategory->children as $sub)
-                    <a href="{{ route('category.show', $sub->slug) }}" class="px-3.5 py-1.5 text-xs uppercase tracking-wider border theme-border hover:border-[var(--color-primary)] transition">
+                    <a href="{{ route('category.show', $sub->slug) }}" class="px-4 py-1.5 rounded-full text-xs uppercase tracking-wider font-bold bg-white/15 hover:bg-white hover:text-slate-950 transition">
                         {{ $sub->name }}
                     </a>
                 @endforeach

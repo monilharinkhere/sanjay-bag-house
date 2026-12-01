@@ -215,3 +215,47 @@ document.addEventListener('alpine:init', () => {
 });
 
 Alpine.start();
+
+// Scroll-Reveal Entrance Observer & Interactive Spotlight Cards
+const initVibrantEffects = () => {
+    const revealNodes = document.querySelectorAll('.reveal-up');
+    if ('IntersectionObserver' in window && revealNodes.length > 0) {
+        document.documentElement.classList.add('js-motion');
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+        );
+
+        revealNodes.forEach((el, idx) => {
+            el.style.transitionDelay = `${Math.min((idx % 4) * 70, 240)}ms`;
+            observer.observe(el);
+        });
+
+        // Safety fallback so elements are guaranteed visible even in background tabs
+        setTimeout(() => {
+            revealNodes.forEach((el) => el.classList.add('is-visible'));
+        }, 1800);
+    }
+
+    document.querySelectorAll('.spotlight-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+    });
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initVibrantEffects);
+} else {
+    initVibrantEffects();
+}
+

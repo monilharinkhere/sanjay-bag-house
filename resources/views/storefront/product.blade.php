@@ -100,22 +100,24 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
         <!-- Interactive Gallery + Hover Zoom -->
         <div class="lg:col-span-7 space-y-4">
-            <div class="relative aspect-[4/5] overflow-hidden theme-surface border theme-border cursor-zoom-in"
-                 @mouseenter="zoom = true"
-                 @mouseleave="zoom = false"
-                 @mousemove="const r = $el.getBoundingClientRect(); zoomX = ((event.clientX - r.left)/r.width)*100; zoomY = ((event.clientY - r.top)/r.height)*100;">
-                <img :src="gallery[activeImage]"
-                     alt="{{ $product->name }}"
-                     :style="zoom ? `transform: scale(1.65); transform-origin: ${zoomX}% ${zoomY}%` : ''"
-                     class="w-full h-full object-cover transition-transform duration-200">
+            <div class="p-2 rounded-3xl bg-gradient-to-br from-orange-500/25 via-fuchsia-500/20 to-indigo-600/25 shadow-2xl">
+                <div class="relative aspect-[4/5] overflow-hidden rounded-2xl theme-surface cursor-zoom-in"
+                     @mouseenter="zoom = true"
+                     @mouseleave="zoom = false"
+                     @mousemove="const r = $el.getBoundingClientRect(); zoomX = ((event.clientX - r.left)/r.width)*100; zoomY = ((event.clientY - r.top)/r.height)*100;">
+                    <img :src="gallery[activeImage]"
+                         alt="{{ $product->name }}"
+                         :style="zoom ? `transform: scale(1.65); transform-origin: ${zoomX}% ${zoomY}%` : ''"
+                         class="w-full h-full object-cover transition-transform duration-200">
+                </div>
             </div>
 
             @if(count($gallery) > 1)
                 <div class="grid grid-cols-5 gap-3">
                     <template x-for="(img, idx) in gallery" :key="idx">
                         <button type="button" @click="activeImage = idx"
-                                :class="activeImage === idx ? 'ring-2 ring-[var(--color-primary)]' : 'opacity-70 hover:opacity-100'"
-                                class="aspect-square overflow-hidden border theme-border cursor-pointer">
+                                :class="activeImage === idx ? 'ring-2 ring-[var(--color-accent)]' : 'opacity-70 hover:opacity-100'"
+                                class="aspect-square overflow-hidden rounded-2xl border theme-border cursor-pointer">
                             <img :src="img" class="w-full h-full object-cover">
                         </button>
                     </template>
@@ -124,19 +126,19 @@
         </div>
 
         <!-- Product Buy Box & Atelier Details -->
-        <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
+        <div class="lg:col-span-5 vibrant-card p-6 sm:p-8 space-y-6 lg:sticky lg:top-28">
             <div class="space-y-2 border-b theme-border pb-6">
-                <div class="flex items-center justify-between text-xs uppercase tracking-[0.2em] theme-muted">
+                <div class="flex items-center justify-between text-xs uppercase tracking-[0.18em] font-bold text-[var(--color-accent)]">
                     <span>{{ $product->brand?->name ?? $product->primaryCategory?->name ?? 'Signature Piece' }}</span>
-                    <span class="font-mono">SKU: <span x-text="displaySku"></span></span>
+                    <span class="font-mono theme-muted">SKU: <span x-text="displaySku"></span></span>
                 </div>
-                <h1 class="font-editorial text-3xl sm:text-4xl font-semibold leading-tight">{{ $product->name }}</h1>
+                <h1 class="font-editorial text-3xl sm:text-4xl font-bold leading-tight">{{ $product->name }}</h1>
 
                 <div class="flex items-baseline gap-3 pt-2">
-                    <span class="text-2xl font-semibold" x-text="displayPrice"></span>
+                    <span class="text-2xl sm:text-3xl font-extrabold text-[var(--color-primary)] dark:text-white" x-text="displayPrice"></span>
                     @if($product->isOnSale())
                         <span class="text-sm line-through theme-muted">@money($product->regular_price)</span>
-                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest bg-rose-600 text-white rounded-full">Save {{ $product->discountPercent() }}%</span>
+                        <span class="px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest bg-gradient-to-r from-rose-500 to-orange-500 text-white rounded-full shadow-sm">Save {{ $product->discountPercent() }}%</span>
                     @endif
                 </div>
 
@@ -159,10 +161,10 @@
                         <template x-for="v in variants" :key="v.id">
                             <button type="button"
                                     @click="selectedVariantId = v.id"
-                                    :class="selectedVariantId === v.id ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white' : 'theme-border theme-surface'"
-                                    class="p-3 border text-left text-xs transition cursor-pointer">
-                                <div class="font-semibold" x-text="v.name"></div>
-                                <div class="opacity-75 text-[11px] mt-0.5" x-text="v.formatted_price + (v.in_stock ? '' : ' · Sold Out')"></div>
+                                    :class="selectedVariantId === v.id ? 'border-transparent bg-gradient-to-r from-indigo-900 to-violet-800 text-white shadow-md' : 'theme-border theme-surface hover:border-[var(--color-accent)]'"
+                                    class="p-3.5 rounded-2xl border text-left text-xs transition cursor-pointer">
+                                <div class="font-bold" x-text="v.name"></div>
+                                <div class="opacity-80 text-[11px] mt-0.5" x-text="v.formatted_price + (v.in_stock ? '' : ' · Sold Out')"></div>
                             </button>
                         </template>
                     </div>

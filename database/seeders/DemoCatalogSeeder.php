@@ -43,13 +43,13 @@ class DemoCatalogSeeder extends Seeder
 
         // 1. Categories
         $categoriesData = [
-            ['name' => 'Executive Briefcases', 'slug' => 'executive-briefcases', 'description' => 'Full-grain vegetable-tanned portfolios and structured boardroom briefcases.', 'image_path' => '/demo-assets/briefcase-cognac.svg', 'is_featured' => true, 'sort_order' => 1],
-            ['name' => 'Cabin & Check-In Luggage', 'slug' => 'cabin-luggage', 'description' => 'Aerospace polycarbonate and leather-trimmed silent spinner rollers.', 'image_path' => '/demo-assets/cabin-roller-obsidian.svg', 'is_featured' => true, 'sort_order' => 2],
-            ['name' => 'Weekender Duffels', 'slug' => 'weekender-duffels', 'description' => 'Cabin-compliant 48-hour holdalls with dedicated shoe compartments.', 'image_path' => '/demo-assets/duffel-espresso.svg', 'is_featured' => true, 'sort_order' => 3],
-            ['name' => 'Architectural Totes', 'slug' => 'architectural-totes', 'description' => 'Sculpted everyday carry totes fitting 16-inch laptops effortlessly.', 'image_path' => '/demo-assets/tote-sand.svg', 'is_featured' => true, 'sort_order' => 4],
-            ['name' => 'Urban Backpacks', 'slug' => 'urban-backpacks', 'description' => 'Ergonomic full-grain leather and weatherproof commuter rucksacks.', 'image_path' => '/demo-assets/backpack-olive.svg', 'is_featured' => true, 'sort_order' => 5],
-            ['name' => 'Crossbody & Slings', 'slug' => 'crossbody-slings', 'description' => 'Compact hands-free city messengers and transit slings.', 'image_path' => '/demo-assets/sling-obsidian.svg', 'is_featured' => false, 'sort_order' => 6],
-            ['name' => 'Small Leather Goods', 'slug' => 'small-leather-goods', 'description' => 'RFID passport folios, luggage tags, and executive tech organizers.', 'image_path' => '/demo-assets/folio-cognac.svg', 'is_featured' => false, 'sort_order' => 7],
+            ['name' => 'Executive Briefcases', 'slug' => 'executive-briefcases', 'description' => 'Full-grain vegetable-tanned portfolios and structured boardroom briefcases.', 'image_path' => '/demo-assets/briefcase-cognac.jpg', 'is_featured' => true, 'sort_order' => 1],
+            ['name' => 'Cabin & Check-In Luggage', 'slug' => 'cabin-luggage', 'description' => 'Aerospace polycarbonate and leather-trimmed silent spinner rollers.', 'image_path' => '/demo-assets/cabin-roller-obsidian.jpg', 'is_featured' => true, 'sort_order' => 2],
+            ['name' => 'Weekender Duffels', 'slug' => 'weekender-duffels', 'description' => 'Cabin-compliant 48-hour holdalls with dedicated shoe compartments.', 'image_path' => '/demo-assets/duffel-espresso.jpg', 'is_featured' => true, 'sort_order' => 3],
+            ['name' => 'Architectural Totes', 'slug' => 'architectural-totes', 'description' => 'Sculpted everyday carry totes fitting 16-inch laptops effortlessly.', 'image_path' => '/demo-assets/tote-sand.jpg', 'is_featured' => true, 'sort_order' => 4],
+            ['name' => 'Urban Backpacks', 'slug' => 'urban-backpacks', 'description' => 'Ergonomic full-grain leather and weatherproof commuter rucksacks.', 'image_path' => '/demo-assets/backpack-olive.jpg', 'is_featured' => true, 'sort_order' => 5],
+            ['name' => 'Crossbody & Slings', 'slug' => 'crossbody-slings', 'description' => 'Compact hands-free city messengers and transit slings.', 'image_path' => '/demo-assets/sling-obsidian.jpg', 'is_featured' => false, 'sort_order' => 6],
+            ['name' => 'Small Leather Goods', 'slug' => 'small-leather-goods', 'description' => 'RFID passport folios, luggage tags, and executive tech organizers.', 'image_path' => '/demo-assets/folio-cognac.jpg', 'is_featured' => false, 'sort_order' => 7],
         ];
 
         $cats = [];
@@ -62,9 +62,9 @@ class DemoCatalogSeeder extends Seeder
 
         // 2. Curated Collections
         $collectionsData = [
-            ['name' => 'Atelier Bestsellers', 'slug' => 'bestsellers', 'description' => 'Our most sought-after heritage silhouettes.', 'image_path' => '/demo-assets/briefcase-cognac.svg', 'type' => 'automatic', 'rules' => ['match' => 'all', 'conditions' => [['field' => 'is_featured', 'operator' => '=', 'value' => '1']]], 'is_featured' => true],
-            ['name' => 'New Season Arrivals', 'slug' => 'new-arrivals', 'description' => 'Fresh from our Ahmedabad leather studio.', 'image_path' => '/demo-assets/cabin-roller-obsidian.svg', 'type' => 'automatic', 'rules' => ['match' => 'all', 'conditions' => [['field' => 'is_new', 'operator' => '=', 'value' => '1']]], 'is_featured' => true],
-            ['name' => 'Executive Travel Edit', 'slug' => 'executive-travel', 'description' => 'Coordinated cabin luggage, weekender duffels, and transit folios.', 'image_path' => '/demo-assets/duffel-espresso.svg', 'type' => 'automatic', 'rules' => ['match' => 'all', 'conditions' => [['field' => 'price', 'operator' => '>=', 'value' => '9000']]], 'is_featured' => true],
+            ['name' => 'Atelier Bestsellers', 'slug' => 'bestsellers', 'description' => 'Our most sought-after heritage silhouettes.', 'image_path' => '/demo-assets/briefcase-cognac.jpg', 'type' => 'automatic', 'rules' => ['match' => 'all', 'conditions' => [['field' => 'is_featured', 'operator' => '=', 'value' => '1']]], 'is_featured' => true],
+            ['name' => 'New Season Arrivals', 'slug' => 'new-arrivals', 'description' => 'Fresh from our Ahmedabad leather studio.', 'image_path' => '/demo-assets/cabin-roller-obsidian.jpg', 'type' => 'automatic', 'rules' => ['match' => 'all', 'conditions' => [['field' => 'is_new', 'operator' => '=', 'value' => '1']]], 'is_featured' => true],
+            ['name' => 'Executive Travel Edit', 'slug' => 'executive-travel', 'description' => 'Coordinated cabin luggage, weekender duffels, and transit folios.', 'image_path' => '/demo-assets/duffel-espresso.jpg', 'type' => 'automatic', 'rules' => ['match' => 'all', 'conditions' => [['field' => 'price', 'operator' => '>=', 'value' => '9000']]], 'is_featured' => true],
         ];
         foreach ($collectionsData as $col) {
             Collection::updateOrCreate(['slug' => $col['slug']], array_merge($col, ['is_visible' => true, 'is_demo' => true]));
@@ -87,7 +87,7 @@ class DemoCatalogSeeder extends Seeder
                 'material' => 'Full-Grain Vegetable-Tanned Tuscan Bullhide',
                 'dimensions' => '41 × 30 × 10 cm (Fits 16" MacBook Pro)',
                 'weight_grams' => 1450,
-                'image' => '/demo-assets/briefcase-cognac.svg',
+                'image' => '/demo-assets/briefcase-cognac.jpg',
                 'short_description' => 'Hand-burnished full-grain leather boardroom briefcase with solid brushed brass hardware and trolley pass-through.',
                 'variants' => [
                     ['name' => 'Saddle Cognac', 'sku' => 'SBH-BRF-101-COG', 'price' => 18500, 'sale_price' => 16490, 'stock' => 14, 'attrs' => ['Color' => 'Saddle Cognac']],
@@ -109,7 +109,7 @@ class DemoCatalogSeeder extends Seeder
                 'material' => 'German Makrolon Polycarbonate + Bridle Leather Trim',
                 'dimensions' => '55 × 38 × 23 cm (IATA Cabin Approved)',
                 'weight_grams' => 3100,
-                'image' => '/demo-assets/cabin-roller-obsidian.svg',
+                'image' => '/demo-assets/cabin-roller-obsidian.jpg',
                 'short_description' => 'Whisper-quiet 360° Japanese Hinomoto spinner wheels, dual TSA combination locks, and quick-access front laptop pocket.',
                 'variants' => [
                     ['name' => 'Obsidian Black / Brass', 'sku' => 'SBH-LUG-201-BLK', 'price' => 22900, 'sale_price' => 19900, 'stock' => 11, 'attrs' => ['Color' => 'Obsidian Black']],
@@ -131,7 +131,7 @@ class DemoCatalogSeeder extends Seeder
                 'material' => 'Oil-Pull Full-Grain Buffalo Leather + Cotton Twill Lining',
                 'dimensions' => '52 × 28 × 26 cm',
                 'weight_grams' => 1850,
-                'image' => '/demo-assets/duffel-espresso.svg',
+                'image' => '/demo-assets/duffel-espresso.jpg',
                 'short_description' => 'Generous cabin holdall featuring an isolated ventilated shoe tunnel, padded shoulder strap, and YKK Excella zippers.',
             ],
             [
@@ -149,7 +149,7 @@ class DemoCatalogSeeder extends Seeder
                 'material' => 'Pebbled Nappa Calfskin with Suede Interior',
                 'dimensions' => '38 × 31 × 14 cm',
                 'weight_grams' => 980,
-                'image' => '/demo-assets/tote-sand.svg',
+                'image' => '/demo-assets/tote-sand.jpg',
                 'short_description' => 'Architectural trapezium silhouette with suspended 15" laptop sleeve, key leash, and hand-painted Italian edge coat.',
                 'variants' => [
                     ['name' => 'Alabaster Sand', 'sku' => 'SBH-TOT-401-SND', 'price' => 14900, 'sale_price' => 12990, 'stock' => 10, 'attrs' => ['Color' => 'Alabaster Sand']],
@@ -171,7 +171,7 @@ class DemoCatalogSeeder extends Seeder
                 'material' => 'Weatherproof Waxed Leather + Breathable Air-Mesh Back',
                 'dimensions' => '44 × 31 × 16 cm',
                 'weight_grams' => 1320,
-                'image' => '/demo-assets/backpack-olive.svg',
+                'image' => '/demo-assets/backpack-olive.jpg',
                 'short_description' => 'Clamshell 180° tech access, hidden RFID passport pocket, and luggage sleeve built for seamless airport-to-studio transit.',
             ],
             [
@@ -189,7 +189,7 @@ class DemoCatalogSeeder extends Seeder
                 'material' => 'Milled Full-Grain Nappa Leather + Magnetic Fidlock Buckle',
                 'dimensions' => '26 × 16 × 8 cm (Fits iPad Mini)',
                 'weight_grams' => 460,
-                'image' => '/demo-assets/sling-obsidian.svg',
+                'image' => '/demo-assets/sling-obsidian.jpg',
                 'short_description' => 'Minimalist architectural sling with quick-release magnetic hardware and plush microfiber eyewear pocket.',
             ],
             [
@@ -207,7 +207,7 @@ class DemoCatalogSeeder extends Seeder
                 'material' => 'Vegetable-Tanned Bridle Leather + RFID Shielding',
                 'dimensions' => '22 × 12 × 2.2 cm',
                 'weight_grams' => 210,
-                'image' => '/demo-assets/folio-cognac.svg',
+                'image' => '/demo-assets/folio-cognac.jpg',
                 'short_description' => 'Holds two passports, boarding passes, dual SIM cards, currency notes, and a brass travel pen.',
             ],
             [
@@ -225,7 +225,7 @@ class DemoCatalogSeeder extends Seeder
                 'material' => 'Anodized Corner Guards + Makrolon Shell + Leather Handles',
                 'dimensions' => '75 × 48 × 31 cm',
                 'weight_grams' => 4700,
-                'image' => '/demo-assets/cabin-roller-obsidian.svg',
+                'image' => '/demo-assets/cabin-roller-obsidian.jpg',
                 'short_description' => 'Long-haul expedition trunk engineered with deep 70/30 packing split, compression dividers, and reinforced corner armour.',
             ],
         ];
@@ -380,7 +380,7 @@ class DemoCatalogSeeder extends Seeder
                 'title' => 'Why Full-Grain Vegetable-Tanned Leather Ages Like Architecture',
                 'slug' => 'why-full-grain-vegetable-tanned-leather-ages-like-architecture',
                 'category_name' => 'Craftsmanship',
-                'featured_image' => '/demo-assets/atelier-hero.svg',
+                'featured_image' => '/demo-assets/atelier-hero.jpg',
                 'reading_time_minutes' => 5,
                 'is_featured' => true,
                 'excerpt' => 'Unlike corrected-grain hides coated in synthetic polyurethane, genuine full-grain vegetable-tanned leather retains every natural fibre.',
@@ -390,7 +390,7 @@ class DemoCatalogSeeder extends Seeder
                 'title' => 'The Art of Packing a 48-Hour Cabin Holdall Without Creasing a Suit',
                 'slug' => 'art-of-packing-48-hour-cabin-holdall',
                 'category_name' => 'Travel Rituals',
-                'featured_image' => '/demo-assets/duffel-espresso.svg',
+                'featured_image' => '/demo-assets/duffel-espresso.jpg',
                 'reading_time_minutes' => 4,
                 'is_featured' => false,
                 'excerpt' => 'How structured base gussets and isolated shoe tunnels transform short-haul business travel.',
