@@ -335,5 +335,8 @@ class CoreSystemSeeder extends Seeder
         foreach ($templates as $tpl) {
             EmailTemplate::updateOrCreate(['event_key' => $tpl['event_key']], $tpl);
         }
+
+        // 13. Default Editable Home Page Visual Builder Sections
+        app(\App\Services\BuilderService::class)->seedDefaultHomeLayout();
     }
 }

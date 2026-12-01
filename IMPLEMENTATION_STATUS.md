@@ -26,10 +26,10 @@
   - Unlimited nested categories + manual & rule-based automatic collections.
   - Transactional inventory engine, stock adjustments, movement ledger & alerts.
   - Centralized Media Library with folders, GD resize/compression, WebP conversion & safe deletion.
-- [ ] **Phase 4 — Theme Customization Studio & 27-Section Visual Website Builder** (In Progress)
+- [x] **Phase 4 — Theme Customization Studio & 27-Section Visual Website Builder**
   - 6 built-in theme presets + live CSS custom property token studio.
   - Drag-and-drop Visual Website Builder with 27 section types, multiple layout variants, responsive live preview, draft/publish, templates & revision rollback.
-- [ ] **Phase 5 — Luxury Storefront & Customer Experience**
+- [ ] **Phase 5 — Luxury Storefront & Customer Experience** (In Progress)
   - Editorial storefront pages: Home, Shop, Category, Collection, Product Details (gallery, zoom, variants, reviews, JSON-LD), Instant Search, Quick View, Wishlist, Recently Viewed, Customer Account Dashboard, 404.
 - [ ] **Phase 6 — Cart, Checkout, Orders, Modular Payments & Shipping**
   - AJAX Cart Drawer, coupon validation, PIN-code & zone shipping calculator, GST tax engine.

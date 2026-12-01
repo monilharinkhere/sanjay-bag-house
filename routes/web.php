@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BuilderController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
@@ -7,6 +8,7 @@ use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\CustomerAuthController;
 use Illuminate\Support\Facades\Route;
@@ -77,6 +79,25 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/media/folders', [MediaController::class, 'storeFolder'])->middleware('admin:media.create')->name('media.folders.store');
         Route::put('/media/{mediaFile}', [MediaController::class, 'update'])->middleware('admin:media.edit')->name('media.update');
         Route::delete('/media/{mediaFile}', [MediaController::class, 'destroy'])->middleware('admin:media.delete')->name('media.destroy');
+
+        // Theme Customization Studio
+        Route::get('/theme', [ThemeController::class, 'index'])->middleware('admin:theme.view')->name('theme.index');
+        Route::post('/theme/{themePreset}/activate', [ThemeController::class, 'activate'])->middleware('admin:theme.edit')->name('theme.activate');
+        Route::put('/theme/{themePreset}/tokens', [ThemeController::class, 'updateTokens'])->middleware('admin:theme.edit')->name('theme.tokens');
+        Route::post('/theme/{themePreset}/duplicate', [ThemeController::class, 'duplicatePreset'])->middleware('admin:theme.edit')->name('theme.duplicate');
+
+        // Visual Website Builder (27 Section Types + Draft/Publish + Rollback)
+        Route::get('/builder', [BuilderController::class, 'index'])->middleware('admin:builder.view')->name('builder.index');
+        Route::post('/builder/sections', [BuilderController::class, 'addSection'])->middleware('admin:builder.edit')->name('builder.add');
+        Route::put('/builder/sections/{section}', [BuilderController::class, 'updateSection'])->middleware('admin:builder.edit')->name('builder.update');
+        Route::post('/builder/reorder', [BuilderController::class, 'reorder'])->middleware('admin:builder.edit')->name('builder.reorder');
+        Route::post('/builder/sections/{section}/duplicate', [BuilderController::class, 'duplicateSection'])->middleware('admin:builder.edit')->name('builder.duplicate');
+        Route::post('/builder/sections/{section}/toggle', [BuilderController::class, 'toggleVisibility'])->middleware('admin:builder.edit')->name('builder.toggle');
+        Route::delete('/builder/sections/{section}', [BuilderController::class, 'destroySection'])->middleware('admin:builder.edit')->name('builder.destroy');
+        Route::post('/builder/publish', [BuilderController::class, 'publish'])->middleware('admin:builder.publish')->name('builder.publish');
+        Route::post('/builder/revisions/{revision}/rollback', [BuilderController::class, 'rollback'])->middleware('admin:builder.publish')->name('builder.rollback');
+        Route::post('/builder/templates', [BuilderController::class, 'saveTemplate'])->middleware('admin:builder.edit')->name('builder.templates.save');
+        Route::post('/builder/templates/{template}/apply', [BuilderController::class, 'applyTemplate'])->middleware('admin:builder.edit')->name('builder.templates.apply');
 
         // Roles, Permissions, Staff, 2FA & Audit Logs
         Route::get('/roles', [RoleController::class, 'index'])->middleware('admin:roles.view')->name('roles.index');

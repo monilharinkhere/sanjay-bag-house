@@ -355,6 +355,18 @@ class ThemeService
         return $rootRule."\n".$darkRule.($custom !== '' ? "\n".$custom : '');
     }
 
+    public function defaultTokens(): array
+    {
+        return self::builtInPresets()[0]['tokens'];
+    }
+
+    public function activate(ThemePreset $preset): void
+    {
+        ThemePreset::query()->where('id', '!=', $preset->id)->update(['is_active' => false]);
+        $preset->update(['is_active' => true]);
+        $this->flush();
+    }
+
     public function flush(): void
     {
         $this->resolvedCache = null;
