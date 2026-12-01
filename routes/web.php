@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BuilderController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\MediaController;
@@ -11,7 +12,35 @@ use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\CustomerAuthController;
+use App\Http\Controllers\Storefront\CustomerAccountController;
+use App\Http\Controllers\Storefront\StorefrontController;
 use Illuminate\Support\Facades\Route;
+
+// Storefront Public Catalog, Instant Search, Quick View & Wishlist
+Route::get('/', [StorefrontController::class, 'home'])->name('home');
+Route::get('/shop', [StorefrontController::class, 'shop'])->name('shop');
+Route::get('/shop/all', [StorefrontController::class, 'shop'])->name('shop.index');
+Route::get('/search', [StorefrontController::class, 'shop'])->name('search');
+Route::get('/category/{slug}', [StorefrontController::class, 'category'])->name('category.show');
+Route::get('/collections', [StorefrontController::class, 'collectionsIndex'])->name('collections.index');
+Route::get('/collection/{slug}', [StorefrontController::class, 'collection'])->name('collection.show');
+Route::get('/product/{slug}', [StorefrontController::class, 'product'])->name('product.show');
+Route::post('/product/{product}/reviews', [StorefrontController::class, 'storeReview'])->name('product.reviews.store');
+Route::get('/wishlist', [StorefrontController::class, 'wishlist'])->name('wishlist.index');
+Route::post('/wishlist/toggle', [StorefrontController::class, 'toggleWishlist'])->name('wishlist.toggle');
+Route::get('/track-order', [CustomerAccountController::class, 'trackOrder'])->name('order.track');
+Route::get('/api/search-suggest', [StorefrontController::class, 'searchSuggest'])->name('api.search-suggest');
+Route::get('/api/quick-view/{slug}', [StorefrontController::class, 'quickView'])->name('api.quick-view');
+
+// Authenticated Customer Account Portal
+Route::middleware('auth')->prefix('account')->name('account.')->group(function () {
+    Route::get('/', [CustomerAccountController::class, 'dashboard'])->name('dashboard');
+    Route::get('/orders/{orderNumber}', [CustomerAccountController::class, 'orderDetail'])->name('orders.show');
+    Route::post('/orders/{order}/return', [CustomerAccountController::class, 'requestReturn'])->name('orders.return');
+    Route::post('/profile', [CustomerAccountController::class, 'updateProfile'])->name('profile.update');
+    Route::post('/addresses', [CustomerAccountController::class, 'storeAddress'])->name('addresses.store');
+    Route::delete('/addresses/{address}', [CustomerAccountController::class, 'destroyAddress'])->name('addresses.destroy');
+});
 
 // Customer Authentication & Password Recovery
 Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
@@ -73,6 +102,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/inventory/bulk', [InventoryController::class, 'bulkUpdate'])->middleware('admin:inventory.edit')->name('inventory.bulk');
         Route::get('/inventory/export', [InventoryController::class, 'export'])->middleware('admin:inventory.export')->name('inventory.export');
 
+        // Customer Directory & CRM
+        Route::get('/customers', [CustomerController::class, 'index'])->middleware('admin:customers.view')->name('customers.index');
+        Route::post('/customers', [CustomerController::class, 'store'])->middleware('admin:customers.create')->name('customers.store');
+        Route::get('/customers/export/csv', [CustomerController::class, 'exportCsv'])->middleware('admin:customers.export')->name('customers.export');
+        Route::get('/customers/{customer}', [CustomerController::class, 'show'])->middleware('admin:customers.view')->name('customers.show');
+        Route::put('/customers/{customer}', [CustomerController::class, 'update'])->middleware('admin:customers.edit')->name('customers.update');
+
         // Media Library
         Route::get('/media', [MediaController::class, 'index'])->middleware('admin:media.view')->name('media.index');
         Route::post('/media', [MediaController::class, 'store'])->middleware('admin:media.create')->name('media.store');
@@ -81,10 +117,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/media/{mediaFile}', [MediaController::class, 'destroy'])->middleware('admin:media.delete')->name('media.destroy');
 
         // Theme Customization Studio
-        Route::get('/theme', [ThemeController::class, 'index'])->middleware('admin:theme.view')->name('theme.index');
-        Route::post('/theme/{themePreset}/activate', [ThemeController::class, 'activate'])->middleware('admin:theme.edit')->name('theme.activate');
-        Route::put('/theme/{themePreset}/tokens', [ThemeController::class, 'updateTokens'])->middleware('admin:theme.edit')->name('theme.tokens');
-        Route::post('/theme/{themePreset}/duplicate', [ThemeController::class, 'duplicatePreset'])->middleware('admin:theme.edit')->name('theme.duplicate');
+        Route::get('/themes', [ThemeController::class, 'index'])->middleware('admin:themes.view')->name('themes.index');
+        Route::get('/theme', [ThemeController::class, 'index'])->middleware('admin:themes.view')->name('theme.index');
+        Route::post('/theme/{themePreset}/activate', [ThemeController::class, 'activate'])->middleware('admin:themes.edit')->name('theme.activate');
+        Route::put('/theme/{themePreset}/tokens', [ThemeController::class, 'updateTokens'])->middleware('admin:themes.edit')->name('theme.tokens');
+        Route::post('/theme/{themePreset}/duplicate', [ThemeController::class, 'duplicatePreset'])->middleware('admin:themes.edit')->name('theme.duplicate');
 
         // Visual Website Builder (27 Section Types + Draft/Publish + Rollback)
         Route::get('/builder', [BuilderController::class, 'index'])->middleware('admin:builder.view')->name('builder.index');

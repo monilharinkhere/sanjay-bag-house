@@ -16,7 +16,7 @@
         <div class="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none">
             @if($product->isOnSale())
                 <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white bg-rose-600 rounded-full">
-                    -{{ $product->discountPercentage() }}%
+                    -{{ $product->discountPercent() }}%
                 </span>
             @endif
             @if($product->is_new)
@@ -36,7 +36,7 @@
         </button>
 
         <div class="absolute inset-x-3 bottom-3 flex gap-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-            @if($product->inStock())
+            @if($product->isInStock())
                 <button type="button"
                         @click.prevent="$store.commerce.addToCart({{ $product->id }}, 1, {{ $product->variants->first()?->id ?? 'null' }})"
                         class="flex-1 py-2.5 px-3 text-xs font-semibold text-white shadow-md backdrop-blur-xs transition cursor-pointer"

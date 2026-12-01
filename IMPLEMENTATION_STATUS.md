@@ -29,9 +29,9 @@
 - [x] **Phase 4 — Theme Customization Studio & 27-Section Visual Website Builder**
   - 6 built-in theme presets + live CSS custom property token studio.
   - Drag-and-drop Visual Website Builder with 27 section types, multiple layout variants, responsive live preview, draft/publish, templates & revision rollback.
-- [ ] **Phase 5 — Luxury Storefront & Customer Experience** (In Progress)
+- [x] **Phase 5 — Luxury Storefront & Customer Experience**
   - Editorial storefront pages: Home, Shop, Category, Collection, Product Details (gallery, zoom, variants, reviews, JSON-LD), Instant Search, Quick View, Wishlist, Recently Viewed, Customer Account Dashboard, 404.
-- [ ] **Phase 6 — Cart, Checkout, Orders, Modular Payments & Shipping**
+- [ ] **Phase 6 — Cart, Checkout, Orders, Modular Payments & Shipping** (In Progress)
   - AJAX Cart Drawer, coupon validation, PIN-code & zone shipping calculator, GST tax engine.
   - COD, Manual Bank/UPI, Razorpay & Stripe verified gateway drivers + webhooks.
   - 11-status Order Lifecycle, manual orders, GST invoices, packing slips, returns & refunds with stock restoration.

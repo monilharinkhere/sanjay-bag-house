@@ -373,7 +373,7 @@ class BuilderService
                 break;
 
             case 'faq_accordion':
-                $extra['faqs'] = Faq::where('is_visible', true)->orderBy('sort_order')->limit(8)->get();
+                $extra['faqs'] = Faq::where('is_active', true)->orderBy('sort_order')->limit(8)->get();
                 break;
 
             case 'countdown_offer':
