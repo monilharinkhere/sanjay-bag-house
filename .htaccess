@@ -1,8 +1,9 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Block direct web access to sensitive files and directories if deployed directly inside public_html
+    # Block direct web access to sensitive files, SQL dumps, and private directories if deployed directly inside public_html
     RewriteRule ^(\.env|\.git|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|artisan|storage|database|vendor|tests|scripts|bootstrap|config|app|routes|resources)(/|$) - [F,L]
+    RewriteRule \.(sql|sqlite|sqlite3|log|lock)$ - [F,L]
 
     # Forward all requests transparently to /public
     RewriteCond %{REQUEST_URI} !^/public/

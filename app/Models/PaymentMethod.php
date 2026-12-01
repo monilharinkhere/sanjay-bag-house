@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Crypt;
 
 class PaymentMethod extends Model
 {
@@ -18,8 +20,30 @@ class PaymentMethod extends Model
             'min_order_amount' => 'decimal:2',
             'max_order_amount' => 'decimal:2',
             'extra_fee' => 'decimal:2',
-            'config' => 'encrypted:array',
         ];
+    }
+
+    protected function config(): Attribute
+    {
+        return Attribute::make(
+            get: function ($value): array {
+                if ($value === null || $value === '') {
+                    return [];
+                }
+                try {
+                    $decoded = json_decode(Crypt::decryptString((string) $value), true);
+
+                    return is_array($decoded) ? $decoded : [];
+                } catch (\Throwable) {
+                    $plain = json_decode((string) $value, true);
+
+                    return is_array($plain) ? $plain : [];
+                }
+            },
+            set: fn ($value) => ($value === null || $value === [])
+                ? null
+                : Crypt::encryptString(json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)),
+        );
     }
 
     public function publicKey(): ?string

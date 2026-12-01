@@ -264,5 +264,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 });
 
+// Hostinger Zero-Symlink Fallback for Uploaded Public Media (serves storage/app/public/* when public/storage symlink is absent)
+Route::get('/storage/{path}', function (string $path) {
+    if (str_contains($path, '..')) {
+        abort(404);
+    }
+    $disk = \Illuminate\Support\Facades\Storage::disk('public');
+    if (! $disk->exists($path)) {
+        abort(404);
+    }
+
+    return $disk->response($path, null, [
+        'Cache-Control' => 'public, max-age=31536000',
+    ]);
+})->where('path', '.*')->name('storage.fallback');
+
 Route::fallback(fn () => response()->view('errors.404', [], 404));
 
