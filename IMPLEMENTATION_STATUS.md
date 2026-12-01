@@ -21,12 +21,12 @@
   - Enterprise admin layout (collapsible sidebar, `Cmd/Ctrl+K` command palette, light/dark modes, notification center, toasts).
   - Real database-driven BI dashboard with customizable widgets, date-range comparisons & CSV exports.
   - Centralized Business Settings (store info, currency, GST/tax, invoices, checkout, SMTP, maintenance, analytics).
-- [ ] **Phase 3 — Catalog, Categories, Collections, Inventory & Media Library** (In Progress)
+- [x] **Phase 3 — Catalog, Categories, Collections, Inventory & Media Library**
   - Simple & Variable products, variant matrix generator, specs, related/upsell/cross-sell, duplicate, bulk actions, CSV import/export.
   - Unlimited nested categories + manual & rule-based automatic collections.
   - Transactional inventory engine, stock adjustments, movement ledger & alerts.
   - Centralized Media Library with folders, GD resize/compression, WebP conversion & safe deletion.
-- [ ] **Phase 4 — Theme Customization Studio & 27-Section Visual Website Builder**
+- [ ] **Phase 4 — Theme Customization Studio & 27-Section Visual Website Builder** (In Progress)
   - 6 built-in theme presets + live CSS custom property token studio.
   - Drag-and-drop Visual Website Builder with 27 section types, multiple layout variants, responsive live preview, draft/publish, templates & revision rollback.
 - [ ] **Phase 5 — Luxury Storefront & Customer Experience**

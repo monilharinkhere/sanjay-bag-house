@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Auth\AdminAuthController;
@@ -37,6 +41,42 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Business Settings
         Route::get('/settings', [SettingsController::class, 'index'])->middleware('admin:settings.view')->name('settings.index');
         Route::post('/settings', [SettingsController::class, 'update'])->middleware('admin:settings.edit')->name('settings.update');
+
+        // Products, Variants, CSV Import/Export & Reviews
+        Route::get('/products', [ProductController::class, 'index'])->middleware('admin:products.view')->name('products.index');
+        Route::get('/products/create', [ProductController::class, 'create'])->middleware('admin:products.create')->name('products.create');
+        Route::post('/products', [ProductController::class, 'store'])->middleware('admin:products.create')->name('products.store');
+        Route::get('/products/export/csv', [ProductController::class, 'exportCsv'])->middleware('admin:products.export')->name('products.export');
+        Route::post('/products/import/csv', [ProductController::class, 'importCsv'])->middleware('admin:products.create')->name('products.import');
+        Route::post('/products/bulk', [ProductController::class, 'bulkAction'])->middleware('admin:products.edit')->name('products.bulk');
+        Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->middleware('admin:products.view')->name('products.edit');
+        Route::put('/products/{product}', [ProductController::class, 'update'])->middleware('admin:products.edit')->name('products.update');
+        Route::post('/products/{product}/duplicate', [ProductController::class, 'duplicate'])->middleware('admin:products.create')->name('products.duplicate');
+        Route::delete('/products/{product}', [ProductController::class, 'destroy'])->middleware('admin:products.delete')->name('products.destroy');
+        Route::post('/reviews/{review}/moderate', [ProductController::class, 'moderateReview'])->middleware('admin:products.edit')->name('reviews.moderate');
+
+        // Categories, Collections & Brands
+        Route::get('/categories', [CategoryController::class, 'index'])->middleware('admin:categories.view')->name('categories.index');
+        Route::post('/categories', [CategoryController::class, 'storeCategory'])->middleware('admin:categories.create')->name('categories.store');
+        Route::put('/categories/{category}', [CategoryController::class, 'updateCategory'])->middleware('admin:categories.edit')->name('categories.update');
+        Route::delete('/categories/{category}', [CategoryController::class, 'destroyCategory'])->middleware('admin:categories.delete')->name('categories.destroy');
+        Route::post('/collections', [CategoryController::class, 'storeCollection'])->middleware('admin:categories.create')->name('collections.store');
+        Route::delete('/collections/{collection}', [CategoryController::class, 'destroyCollection'])->middleware('admin:categories.delete')->name('collections.destroy');
+        Route::post('/brands', [CategoryController::class, 'storeBrand'])->middleware('admin:categories.create')->name('brands.store');
+        Route::delete('/brands/{brand}', [CategoryController::class, 'destroyBrand'])->middleware('admin:categories.delete')->name('brands.destroy');
+
+        // Inventory Management
+        Route::get('/inventory', [InventoryController::class, 'index'])->middleware('admin:inventory.view')->name('inventory.index');
+        Route::post('/inventory/adjust', [InventoryController::class, 'adjust'])->middleware('admin:inventory.edit')->name('inventory.adjust');
+        Route::post('/inventory/bulk', [InventoryController::class, 'bulkUpdate'])->middleware('admin:inventory.edit')->name('inventory.bulk');
+        Route::get('/inventory/export', [InventoryController::class, 'export'])->middleware('admin:inventory.export')->name('inventory.export');
+
+        // Media Library
+        Route::get('/media', [MediaController::class, 'index'])->middleware('admin:media.view')->name('media.index');
+        Route::post('/media', [MediaController::class, 'store'])->middleware('admin:media.create')->name('media.store');
+        Route::post('/media/folders', [MediaController::class, 'storeFolder'])->middleware('admin:media.create')->name('media.folders.store');
+        Route::put('/media/{mediaFile}', [MediaController::class, 'update'])->middleware('admin:media.edit')->name('media.update');
+        Route::delete('/media/{mediaFile}', [MediaController::class, 'destroy'])->middleware('admin:media.delete')->name('media.destroy');
 
         // Roles, Permissions, Staff, 2FA & Audit Logs
         Route::get('/roles', [RoleController::class, 'index'])->middleware('admin:roles.view')->name('roles.index');
