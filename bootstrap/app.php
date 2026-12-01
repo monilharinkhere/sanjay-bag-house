@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\CheckInstalled;
 use App\Http\Middleware\EnsureAdminAccess;
 use App\Http\Middleware\HandleSeoRedirects;
 use App\Http\Middleware\SecurityHeaders;
@@ -21,7 +20,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             SecurityHeaders::class,
-            CheckInstalled::class,
             HandleSeoRedirects::class,
             StorefrontMaintenance::class,
         ]);

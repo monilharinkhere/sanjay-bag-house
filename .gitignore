@@ -19,7 +19,6 @@
 /public/storage
 /releases
 /storage/*.key
-/storage/installed.lock
 /storage/pail
 /storage/app/public/*
 !/storage/app/public/.gitignore

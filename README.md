@@ -21,7 +21,7 @@ A complete, self-hosted, multi-user luxury luggage, handcrafted leather bags, an
 - **11-Stage Order Lifecycle:** `Pending` → `Confirmed` → `Processing` → `Packed` → `Shipped` → `Out for Delivery` → `Delivered` / `Cancelled` / `Return Requested` / `Returned` / `Refunded`, with atomic row-locked stock deduction & automatic stock restoration on cancellation/return.
 - **7 Default RBAC Roles + Custom Role Matrix + Optional TOTP 2FA + Immutable Admin Activity Audit Logs.**
 - **Marketing, CMS, SEO & Maintenance:** Coupons, Flash Sales, Promo Banners, Newsletter CSV export, Abandoned Carts, CMS & Legal Policy Pages, Editorial Blog/Journal, FAQs, Contact Inbox, Mega-Menu Navigation Builder, XML Sitemap, Robots.txt, 301/302 Redirects, Portable JSON Database Backups, and 1-Click Safe Demo Data Installer/Cleaner.
-- **7-Step Guided Browser Installer (`/install`)** with automatic `storage/installed.lock` protection for Hostinger Shared & Cloud Hosting.
+- **Hostinger Shared & Cloud Ready:** Precompiled Vite production assets (`public/build/`), root `.htaccess` security & rewrite rules, zero Node.js/Docker requirement on server, and clean manual `.env` + `artisan migrate --seed` deployment.
 
 ---
 

@@ -3,7 +3,6 @@
 namespace App\Http\Middleware;
 
 use App\Models\SeoRedirect;
-use App\Support\InstallerState;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -13,7 +12,7 @@ class HandleSeoRedirects
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->isMethod('GET') && InstallerState::isInstalled() && ! $request->is('admin*') && ! $request->is('install*')) {
+        if ($request->isMethod('GET') && ! $request->is('admin*')) {
             try {
                 if (Schema::hasTable('seo_redirects')) {
                     $path = '/'.ltrim($request->path(), '/');

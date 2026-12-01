@@ -37,13 +37,13 @@ class CoreSystemSeeder extends Seeder
             CustomerGroup::updateOrCreate(['slug' => $g['slug']], $g);
         }
 
-        // 3. Default Super Administrator (if no admin exists yet)
+        // 3. Default Super Administrator (configurable via .env for manual Hostinger setup)
         if (! User::where('is_admin', true)->exists()) {
             $admin = User::create([
-                'name' => 'Sanjay Harinkhere',
-                'email' => 'admin@sanjaybaghouse.com',
-                'phone' => '+91 98250 09200',
-                'password' => 'Admin@12345',
+                'name' => env('ADMIN_NAME', 'Sanjay Harinkhere'),
+                'email' => env('ADMIN_EMAIL', 'admin@sanjaybaghouse.com'),
+                'phone' => env('ADMIN_PHONE', '+91 98250 09200'),
+                'password' => env('ADMIN_PASSWORD', 'Admin@12345'),
                 'is_admin' => true,
                 'status' => 'active',
                 'email_verified_at' => now(),

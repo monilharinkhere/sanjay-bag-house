@@ -203,7 +203,6 @@ class ContentController extends Controller
             'Disallow: /cart',
             'Disallow: /checkout',
             'Disallow: /account',
-            'Disallow: /install',
             '',
             'Sitemap: '.route('sitemap.xml'),
         ];

@@ -3,7 +3,6 @@
 namespace App\Http\Middleware;
 
 use App\Services\SettingsService;
-use App\Support\InstallerState;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,15 +14,16 @@ class StorefrontMaintenance
 
     public function handle(Request $request, Closure $next): Response
     {
-        if (! InstallerState::isInstalled()) {
+        if ($request->is('admin*') || $request->is('up') || $request->is('webhooks/*')) {
             return $next($request);
         }
 
-        if ($request->is('admin*') || $request->is('install*') || $request->is('up') || $request->is('webhooks/*')) {
-            return $next($request);
+        try {
+            $maintenance = (bool) $this->settings->get('maintenance_mode', false);
+        } catch (\Throwable) {
+            $maintenance = false;
         }
 
-        $maintenance = (bool) $this->settings->get('maintenance_mode', false);
         if ($maintenance) {
             $user = Auth::user();
             if (! ($user && $user->is_admin && $user->status === 'active')) {

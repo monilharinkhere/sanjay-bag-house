@@ -39,10 +39,10 @@
   - Coupons, Flash Sales, Promotional Banners, Newsletter & Abandoned Carts.
   - CMS Pages, Legal Policies, Blog, FAQs & Contact Inbox.
   - Nested Navigation & Mega Menu builder, XML Sitemap, Robots.txt, 301/302 Redirects & Email/In-App Notifications.
-- [x] **Phase 8 — Web Installer Wizard, Backups, Automated Tests & Hostinger Deployment**
-  - 7-step browser Installation Wizard (`/install`) with live DB connection tester and automatic `storage/installed.lock` enforcement.
+- [x] **Phase 8 — Backups, Demo Catalog Seeder, Automated Tests & Manual Hostinger Deployment**
+  - Web installer (`/install`) intentionally removed in favor of hardened manual Hostinger setup via `.env` + `php artisan migrate --seed --force`.
   - Portable JSON database backups with SHA-256 checksums, server health diagnostics, cache maintenance & 1-click safe Demo Data installer/cleaner (`DemoCatalogSeeder`).
-  - Comprehensive PHPUnit Feature tests (`16 tests, 157 assertions` passing), precompiled Vite assets (`public/build/`), Hostinger `.htaccess` & `scripts/deploy-hostinger.sh`, `README.md`, and `DEPLOYMENT_HOSTINGER.md`.
+  - Comprehensive PHPUnit Feature tests passing, precompiled Vite assets (`public/build/`), Hostinger `.htaccess` & `scripts/deploy-hostinger.sh`, `README.md`, and `DEPLOYMENT_HOSTINGER.md`.
 
 ---
 

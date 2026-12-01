@@ -21,22 +21,12 @@ use App\Http\Controllers\Admin\ShippingController;
 use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\CustomerAuthController;
-use App\Http\Controllers\InstallerController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\ContentController;
 use App\Http\Controllers\Storefront\CustomerAccountController;
 use App\Http\Controllers\Storefront\StorefrontController;
 use Illuminate\Support\Facades\Route;
-
-// Guided Browser Installation Wizard (Auto-locked via CheckInstalled once installed.lock exists)
-Route::prefix('install')->name('install.')->group(function () {
-    Route::get('/', [InstallerController::class, 'index'])->name('index');
-    Route::post('/test-db', [InstallerController::class, 'testDatabase'])->name('test-db');
-    Route::post('/env', [InstallerController::class, 'saveEnvironment'])->name('env');
-    Route::post('/migrate', [InstallerController::class, 'runMigrations'])->name('migrate');
-    Route::post('/finalize', [InstallerController::class, 'finalize'])->name('finalize');
-});
 
 // Storefront Public Catalog, Instant Search, Quick View & Wishlist
 Route::get('/', [StorefrontController::class, 'home'])->name('home');

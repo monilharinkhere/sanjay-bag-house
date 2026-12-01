@@ -8,7 +8,7 @@ It delivers:
 - **Luxury Editorial Storefront** powered by a CSS-variable Theme Customization Studio (6 built-in presets + granular design tokens) and a 27-section Visual Website Builder with draft/publish workflow and revision rollback.
 - **Enterprise Administration Operating System** with collapsible navigation, `Cmd/Ctrl+K` command palette, dark/light modes, customizable BI analytics widgets, role-based access control (RBAC), audit logging, and optional TOTP two-factor authentication.
 - **Zero-Hardcoding Dynamic Architecture** where branding, navigation, homepage & landing layouts, catalog, pricing, GST/taxation, shipping zones/PIN codes, payment gateways, promotions, CMS pages, SEO metadata, and email notifications are 100% database-driven.
-- **Hostinger Production Readiness** requiring no persistent Node.js server, Docker container, or Redis cluster—using precompiled Vite assets, database/file sessions & caching, secure storage isolation, and a 7-step browser-based Installation Wizard.
+- **Hostinger Production Readiness** requiring no persistent Node.js server, Docker container, or Redis cluster—using precompiled Vite assets, database/file sessions & caching, secure `.htaccess` storage isolation, and clean manual `.env` + CLI setup.
 
 ---
 
@@ -16,17 +16,15 @@ It delivers:
 
 ```
 app/
-├── Console/Commands/           # Demo installer/cleaner, scheduled maintenance & backups
 ├── Http/
 │   ├── Controllers/
-│   │   ├── Admin/              # 22 modular admin controllers (Dashboard, Catalog, Builder, etc.)
+│   │   ├── Admin/              # Modular admin controllers (Dashboard, Catalog, Builder, etc.)
 │   │   ├── Auth/               # Customer & Admin auth, password recovery, 2FA challenge
-│   │   ├── Installer/          # 7-step browser installation wizard
 │   │   └── Storefront/         # Dynamic pages, Shop, Product, Cart, Checkout, Webhooks, Account
 │   ├── Middleware/
-│   │   ├── CheckInstalled.php          # Redirects to /install prior to lock; guards /install after lock
 │   │   ├── EnsureAdminAccess.php       # Enforces active admin status, optional 2FA & RBAC permissions
 │   │   ├── HandleSeoRedirects.php      # 301/302 database-driven URL redirect engine
+│   │   ├── SecurityHeaders.php         # HTTP security & proxy framing headers
 │   │   └── StorefrontMaintenance.php   # Storefront maintenance gate allowing admin bypass
 ├── Models/                     # 38 Eloquent models with strict casts, scopes & relationships
 ├── Services/
@@ -113,4 +111,4 @@ app/
 1. **Zero Secret Exposure**: Payment gateway secrets and 2FA secrets use Laravel's AES-256-CBC `encrypted` casts; `.env` and backups live outside public web reach.
 2. **Authentic Payment Verification**: Online gateways (`Razorpay`, `Stripe`) verify server-side HMAC-SHA256 signatures and webhooks (`hash_equals`); unverified online payments remain `pending` and never spoof completion.
 3. **Concurrency-Safe Inventory**: Checkout wraps stock verification (`lockForUpdate()`) and deduction inside database transactions to prevent overselling.
-4. **Installer Lock**: Completion writes `storage/installed.lock`; subsequent requests to `/install*` return HTTP 404/redirect unless explicitly unlocked via CLI in local recovery.
+4. **Hardened Web Root Isolation**: Root `.htaccess` denies web access to `.env`, `storage/`, `vendor/`, `database/`, and `scripts/` even when deployed directly inside Hostinger `public_html` (no public `/install` endpoints exposed).

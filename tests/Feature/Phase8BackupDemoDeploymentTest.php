@@ -5,53 +5,35 @@ namespace Tests\Feature;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\SystemBackup;
-use App\Support\InstallerState;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
-class Phase8InstallerBackupDemoTest extends TestCase
+class Phase8BackupDemoDeploymentTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function tearDown(): void
+    public function test_manual_seed_has_no_web_installer_and_all_admin_storefront_backup_and_demo_modules_work(): void
     {
-        config(['app.testing_force_uninstalled' => false]);
-        if (File::exists(InstallerState::lockFilePath())) {
-            File::delete(InstallerState::lockFilePath());
-        }
-        parent::tearDown();
-    }
-
-    public function test_installer_wizard_locks_after_completion_and_all_admin_and_storefront_modules_render(): void
-    {
-        config(['app.testing_force_uninstalled' => true]);
-
-        // Uninstalled storefront redirects to /install
-        $this->get('/')->assertRedirect('/install');
-        $this->get('/install')->assertOk()->assertSee('Sanjay Bag House Commerce Suite');
-
-        // Finalize installation with Demo Data enabled
-        $this->post('/install/finalize', [
-            'store_name' => 'Sanjay Bag House',
-            'store_tagline' => 'Architectural Leather Goods & Fine Travel Carry',
-            'currency_code' => 'INR',
-            'currency_symbol' => '₹',
-            'admin_name' => 'Sanjay Harinkhere',
-            'admin_email' => 'owner@sanjaybaghouse.com',
-            'admin_password' => 'RoyalLeather#2026',
-            'admin_password_confirmation' => 'RoyalLeather#2026',
-            'install_demo_data' => 1,
-        ])->assertRedirect('/admin');
-
-        // Installer is now locked (returns 404)
+        // Web installer routes do not exist
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('install.index'));
         $this->get('/install')->assertNotFound();
+
+        // Manual database seed (simulating `php artisan migrate --seed --force` on Hostinger)
+        $this->seed(DatabaseSeeder::class);
+
+        $admin = User::where('is_admin', true)->firstOrFail();
+        $this->actingAs($admin);
 
         // Demo catalog & demo orders exist
         $this->assertGreaterThanOrEqual(8, Product::where('is_demo', true)->count());
         $this->assertGreaterThanOrEqual(3, Order::where('is_demo', true)->count());
 
-        // Every major Admin module renders 200 OK
+        // Storefront & every major Admin module renders 200 OK
+        $this->get('/')->assertOk();
+        $this->get('/shop')->assertOk();
+
         foreach ([
             '/admin',
             '/admin/products',
