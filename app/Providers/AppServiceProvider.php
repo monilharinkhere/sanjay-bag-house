@@ -8,7 +8,9 @@ use App\Support\InstallerState;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,13 +24,32 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Always emit scheme- & host-agnostic root-relative paths for Vite CSS/JS bundles
+        // so assets never fail due to http/https mixed-content behind TLS proxies or offline setups.
+        Vite::createAssetPathsUsing(function (string $path): string {
+            $base = rtrim(request()->getBaseUrl(), '/');
+
+            return ($base !== '' ? $base : '').'/'.ltrim($path, '/');
+        });
+
         if (! $this->app->runningInConsole()) {
             $req = request();
-            if (str_ends_with($req->getHost(), '.e2b.app') || $req->header('X-Forwarded-Proto') === 'https') {
-                \Illuminate\Support\Facades\URL::forceScheme('https');
-                if (str_ends_with($req->getHost(), '.e2b.app')) {
-                    config(['session.same_site' => 'none', 'session.secure' => true]);
-                }
+            $host = strtolower($req->getHost());
+            $isLocalHost = in_array($host, ['localhost', '127.0.0.1', '::1', '0.0.0.0'], true)
+                || str_ends_with($host, '.local')
+                || str_ends_with($host, '.test')
+                || str_starts_with($host, '192.168.')
+                || str_starts_with($host, '10.');
+
+            if (! $isLocalHost || $req->header('X-Forwarded-Proto') === 'https' || $req->isSecure()) {
+                URL::forceScheme('https');
+            }
+
+            if ($req->header('Sec-Fetch-Dest') === 'iframe' || str_contains($host, '.e2b.') || str_contains($host, '.arena.')) {
+                config([
+                    'session.same_site' => 'none',
+                    'session.secure' => true,
+                ]);
             }
         }
 

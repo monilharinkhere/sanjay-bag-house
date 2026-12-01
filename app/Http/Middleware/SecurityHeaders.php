@@ -10,18 +10,10 @@ class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $isPreviewProxy = str_ends_with($request->getHost(), '.e2b.app');
-
-        if ($isPreviewProxy || $request->header('X-Forwarded-Proto') === 'https') {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
-        }
-
-        if ($isPreviewProxy) {
-            config([
-                'session.same_site' => 'none',
-                'session.secure' => true,
-            ]);
-        }
+        $host = strtolower($request->getHost());
+        $isPreviewProxy = $request->header('Sec-Fetch-Dest') === 'iframe'
+            || str_contains($host, '.e2b.')
+            || str_contains($host, '.arena.');
 
         $response = $next($request);
 
