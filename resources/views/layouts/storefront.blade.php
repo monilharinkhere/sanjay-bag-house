@@ -569,8 +569,8 @@
         </template>
         <template x-if="$store.commerce.quickViewProduct">
             <div class="grid grid-cols-1 md:grid-cols-2">
-                <div class="aspect-[4/5] bg-[#F2F1EC] p-4">
-                    <img :src="$store.commerce.quickViewProduct.image" :alt="$store.commerce.quickViewProduct.name" class="w-full h-full object-cover rounded-2xl">
+                <div class="aspect-[4/5] bg-gradient-to-b from-[#F5F4EF] to-[#E5E7DF] p-6 flex items-center justify-center relative overflow-hidden">
+                    <img :src="$store.commerce.quickViewProduct.image" :alt="$store.commerce.quickViewProduct.name" class="w-[84%] h-[84%] object-contain cutout-card-shadow">
                 </div>
                 <div class="p-7 sm:p-8 flex flex-col justify-between space-y-5">
                     <div class="space-y-3">
@@ -581,6 +581,21 @@
                         <h3 class="font-kinetic text-2xl sm:text-3xl font-extrabold uppercase leading-tight" x-text="$store.commerce.quickViewProduct.name"></h3>
                         <div class="text-xl font-bold text-[#141F17]" x-text="$store.commerce.quickViewProduct.formatted_price"></div>
                         <p class="text-sm text-[#545E56] leading-relaxed" x-text="$store.commerce.quickViewProduct.short_description"></p>
+
+                        <template x-if="$store.commerce.quickViewProduct.variants && $store.commerce.quickViewProduct.variants.length > 0">
+                            <div class="pt-2 space-y-2">
+                                <span class="block font-tech text-[10px] uppercase tracking-[0.2em] text-[#545E56]">Select Finish</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <template x-for="v in $store.commerce.quickViewProduct.variants" :key="v.id">
+                                        <button type="button"
+                                                @click="$store.commerce.quickViewVariantId = v.id"
+                                                :class="$store.commerce.quickViewVariantId === v.id ? 'bg-[#141F17] text-white border-[#141F17]' : 'bg-[#F8F8F4] text-[#111813] border-[#D2D7CD]'"
+                                                class="px-3.5 py-1.5 rounded-full border font-tech text-[11px] font-bold transition cursor-pointer"
+                                                x-text="v.name"></button>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
                     </div>
                     <div class="space-y-3 pt-4 border-t border-[#E5E8E0]">
                         <button type="button"

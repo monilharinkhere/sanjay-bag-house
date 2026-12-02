@@ -207,7 +207,7 @@ document.addEventListener('alpine:init', () => {
                 });
                 if (res.ok) {
                     this.quickViewProduct = await res.json();
-                    this.quickViewVariantId = this.quickViewProduct.variants?.[0]?.id || null;
+                    this.quickViewVariantId = this.quickViewProduct.default_variant_id || this.quickViewProduct.variants?.[0]?.id || null;
                 } else {
                     this.quickViewOpen = false;
                 }

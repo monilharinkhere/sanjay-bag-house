@@ -211,7 +211,11 @@ class StorefrontController extends Controller
             ->where(function ($sq) use ($q) {
                 $sq->where('name', 'like', "%{$q}%")
                     ->orWhere('sku', 'like', "%{$q}%")
-                    ->orWhere('short_description', 'like', "%{$q}%");
+                    ->orWhere('short_description', 'like', "%{$q}%")
+                    ->orWhere('description', 'like', "%{$q}%")
+                    ->orWhere('material', 'like', "%{$q}%")
+                    ->orWhereHas('primaryCategory', fn ($cq) => $cq->where('name', 'like', "%{$q}%"))
+                    ->orWhereHas('variants', fn ($vq) => $vq->where('name', 'like', "%{$q}%"));
             })
             ->limit(6)
             ->get()
@@ -220,7 +224,7 @@ class StorefrontController extends Controller
                 'name' => $p->name,
                 'sku' => $p->sku,
                 'category' => $p->primaryCategory?->name,
-                'image' => $p->primaryImageUrl(),
+                'image' => $p->cutoutImageUrl(),
                 'url' => route('product.show', $p->slug),
                 'formatted_price' => $settings->formatMoney($p->effectivePrice()),
             ]);
@@ -231,17 +235,23 @@ class StorefrontController extends Controller
     public function quickView(string $slug, SettingsService $settings): JsonResponse
     {
         $p = Product::publishedForStorefront()->with(['primaryCategory', 'variants'])->where('slug', $slug)->firstOrFail();
+        $activeVariants = $p->variants->where('is_active', true)->values();
 
         return response()->json([
             'id' => $p->id,
             'name' => $p->name,
             'slug' => $p->slug,
             'category' => $p->primaryCategory?->name ?? 'Atelier Collection',
-            'image' => $p->primaryImageUrl(),
+            'image' => $p->cutoutImageUrl(),
             'formatted_price' => $settings->formatMoney($p->effectivePrice()),
             'short_description' => $p->short_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $p->description), 160),
             'url' => route('product.show', $p->slug),
-            'default_variant_id' => $p->variants->firstWhere('is_active', true)?->id,
+            'default_variant_id' => $activeVariants->first()?->id,
+            'variants' => $activeVariants->map(fn ($v) => [
+                'id' => $v->id,
+                'name' => $v->name,
+                'formatted_price' => $settings->formatMoney($v->effectivePrice()),
+            ])->all(),
         ]);
     }
 
@@ -294,7 +304,13 @@ class StorefrontController extends Controller
     {
         if ($request->filled('q')) {
             $s = $request->string('q');
-            $query->where(fn ($q) => $q->where('name', 'like', "%{$s}%")->orWhere('sku', 'like', "%{$s}%")->orWhere('short_description', 'like', "%{$s}%"));
+            $query->where(fn ($q) => $q->where('name', 'like', "%{$s}%")
+                ->orWhere('sku', 'like', "%{$s}%")
+                ->orWhere('short_description', 'like', "%{$s}%")
+                ->orWhere('description', 'like', "%{$s}%")
+                ->orWhere('material', 'like', "%{$s}%")
+                ->orWhereHas('primaryCategory', fn ($cq) => $cq->where('name', 'like', "%{$s}%"))
+                ->orWhereHas('variants', fn ($vq) => $vq->where('name', 'like', "%{$s}%")));
         }
         if ($request->filled('category')) {
             $cat = Category::where('slug', $request->string('category'))->first();

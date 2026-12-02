@@ -82,6 +82,11 @@ class User extends Authenticatable
         return $this->hasOne(DashboardPreference::class);
     }
 
+    public function isStaff(): bool
+    {
+        return (bool) $this->is_admin;
+    }
+
     public function isSuperAdmin(): bool
     {
         if (! $this->is_admin) {
