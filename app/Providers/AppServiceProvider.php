@@ -75,8 +75,13 @@ class AppServiceProvider extends ServiceProvider
             $view->with('themeCssVariables', $themeService->cssVariables());
         });
 
-        if (! $this->app->runningInConsole()) {
+        if (! $this->app->runningInConsole() && ! $this->app->environment('testing')) {
             try {
+                if (config('database.default') === 'sqlite' && ! Schema::hasTable('users')) {
+                    \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+                    (new \Database\Seeders\DatabaseSeeder())->run();
+                }
+
                 if (Schema::hasTable('settings')) {
                     $settings = app(SettingsService::class);
                     if ($settings->get('smtp_enabled', false) && $settings->get('smtp_host')) {

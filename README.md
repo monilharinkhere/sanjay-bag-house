@@ -25,16 +25,16 @@ A complete, self-hosted, multi-user luxury luggage, handcrafted leather bags, an
 
 ---
 
-## Quick Start (Local Development)
+## Zero-Configuration Quick Start (Hostinger or Local)
+
+No `composer install`, no `npm build`, no `.env` setup, and no MySQL configuration required — `vendor/`, `public/build/`, and `database/starter.sqlite` are bundled directly in the repository, and `ZeroConfigBootstrap` provisions `.env`, `APP_KEY`, and `database/database.sqlite` automatically on first request:
 
 ```bash
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate --seed
-npm install && npm run build
-php artisan serve --host=0.0.0.0 --port=8000
+# Local 1-command launch:
+php -S localhost:8000
 ```
+
+Or simply extract the repository ZIP directly into **Hostinger `public_html/`** and open your domain!
 
 ### Default Seeded Credentials (Local / Demo Seed)
 - **Admin Control Panel (`/admin/login`):** `admin@sanjaybaghouse.com` / `Admin@12345`

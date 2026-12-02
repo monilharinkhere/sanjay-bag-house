@@ -20,6 +20,12 @@
 /releases
 /storage/*.key
 /storage/pail
+/storage/framework/boot_path.marker
+/storage/framework/views/*.php
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/cache/data/*
+!/storage/framework/cache/data/.gitignore
 /storage/app/public/*
 !/storage/app/public/.gitignore
 /storage/app/private/*
@@ -27,10 +33,10 @@
 /storage/app/backups
 /storage/logs/*.log
 /database/*.sqlite
+!/database/starter.sqlite
 /database/*.sqlite-journal
 /database/*.sqlite-shm
 /database/*.sqlite-wal
-/vendor
 _ide_helper.php
 Homestead.json
 Homestead.yaml

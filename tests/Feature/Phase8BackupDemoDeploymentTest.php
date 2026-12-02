@@ -82,4 +82,34 @@ class Phase8BackupDemoDeploymentTest extends TestCase
         $this->assertSame(0, Order::where('is_demo', true)->count());
         $this->assertTrue(Product::where('id', $realProduct->id)->exists());
     }
+
+    public function test_zero_config_bootstrap_provisions_env_key_storage_and_sqlite_automatically(): void
+    {
+        $sandboxDir = sys_get_temp_dir().'/sbh_zeroconfig_'.uniqid();
+        mkdir($sandboxDir.'/database', 0775, true);
+        file_put_contents($sandboxDir.'/database/starter.sqlite', 'SQLite format 3 starter payload');
+
+        $prevEnv = getenv('APP_ENV');
+        putenv('APP_ENV=production');
+        $_ENV['APP_ENV'] = 'production';
+        $_SERVER['APP_ENV'] = 'production';
+
+        try {
+            \App\Support\ZeroConfigBootstrap::prepare($sandboxDir);
+
+            $this->assertFileExists($sandboxDir.'/.env');
+            $envContent = (string) file_get_contents($sandboxDir.'/.env');
+            $this->assertMatchesRegularExpression('/^APP_KEY=base64:\S+/m', $envContent);
+            $this->assertStringContainsString('DB_CONNECTION=sqlite', $envContent);
+            $this->assertFileExists($sandboxDir.'/database/database.sqlite');
+            $this->assertSame('SQLite format 3 starter payload', file_get_contents($sandboxDir.'/database/database.sqlite'));
+            $this->assertDirectoryExists($sandboxDir.'/storage/framework/sessions');
+            $this->assertDirectoryExists($sandboxDir.'/storage/framework/views');
+        } finally {
+            putenv('APP_ENV='.($prevEnv !== false ? $prevEnv : 'testing'));
+            $_ENV['APP_ENV'] = 'testing';
+            $_SERVER['APP_ENV'] = 'testing';
+            \Illuminate\Support\Facades\File::deleteDirectory($sandboxDir);
+        }
+    }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ZeroConfigBootstrap;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 
@@ -12,6 +13,9 @@ if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php'))
 
 // Register the Composer autoloader...
 require __DIR__.'/../vendor/autoload.php';
+
+// Zero-configuration self-provisioning (.env, APP_KEY, writable storage & embedded SQLite DB)
+ZeroConfigBootstrap::prepare(dirname(__DIR__));
 
 // Bootstrap Laravel and handle the request...
 /** @var Application $app */
