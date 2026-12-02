@@ -225,7 +225,7 @@ class DemoCatalogSeeder extends Seeder
                 'material' => 'Anodized Corner Guards + Makrolon Shell + Leather Handles',
                 'dimensions' => '75 × 48 × 31 cm',
                 'weight_grams' => 4700,
-                'image' => '/demo-assets/cabin-roller-obsidian.jpg',
+                'image' => '/demo-assets/trunk-continental.jpg',
                 'short_description' => 'Long-haul expedition trunk engineered with deep 70/30 packing split, compression dividers, and reinforced corner armour.',
             ],
         ];

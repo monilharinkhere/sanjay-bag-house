@@ -15,6 +15,17 @@
     if (!empty($st['bg_color'])) $inlineStyle .= "background-color: {$st['bg_color']};";
     if (!empty($st['text_color'])) $inlineStyle .= "color: {$st['text_color']};";
     $padClass = $st['padding_y'] ?? 'py-16 lg:py-24';
+
+    $demoAssetUrl = static function (?string $path, string $fallback = ''): string {
+        $u = !empty($path) ? $path : $fallback;
+        if (str_starts_with($u, '/demo-assets/') && !str_contains($u, '?')) {
+            $full = public_path(ltrim($u, '/'));
+            if (is_file($full)) {
+                $u .= '?v=' . filemtime($full);
+            }
+        }
+        return $u;
+    };
 @endphp
 
 <section id="section-{{ $sec->id }}"
@@ -24,7 +35,7 @@
 
     @if($sec->section_type === 'hero_fullscreen')
         @php
-            $heroImg = !empty($c['image_url']) ? $c['image_url'] : '/demo-assets/atelier-hero.jpg';
+            $heroImg = $demoAssetUrl($c['image_url'] ?? null, '/demo-assets/atelier-hero.jpg');
         @endphp
         <div class="relative min-h-[80vh] flex flex-col justify-between overflow-hidden"
              style="background: radial-gradient(circle at 80% 25%, rgba(122, 148, 124, 0.16) 0%, transparent 48%), linear-gradient(135deg, #162118 0%, #213224 55%, #2A3D2E 100%); color: #F5F6F2;">
@@ -200,8 +211,8 @@
                     @endif
                 </div>
                 <div class="{{ $variant === 'image_left' ? 'lg:order-1' : '' }} p-2.5 rounded-2xl bg-white border theme-border shadow-md">
-                    <div class="aspect-[5/4] overflow-hidden rounded-xl theme-surface-alt">
-                        <img src="{{ !empty($c['image_url']) ? $c['image_url'] : '/demo-assets/duffel-espresso.jpg' }}" alt="{{ $c['title'] ?? '' }}" class="w-full h-full object-cover hover:scale-105 transition duration-700">
+                    <div class="aspect-[5/4] overflow-hidden rounded-xl bg-white">
+                        <img src="{{ $demoAssetUrl($c['image_url'] ?? null, '/demo-assets/duffel-espresso.jpg') }}" alt="{{ $c['title'] ?? '' }}" class="w-full h-full object-contain hover:scale-105 transition duration-700">
                     </div>
                 </div>
             </div>
@@ -286,25 +297,23 @@
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
                 @forelse($cats as $cat)
                     <a href="{{ route('category.show', $cat->slug) }}"
-                       class="reveal-up group relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#1C281E] text-white p-6 flex flex-col justify-between shadow-md hover:-translate-y-1.5 transition-all duration-500">
-                        @if($cat->image_path)
-                            <img src="{{ $cat->image_path }}" alt="{{ $cat->name }}" class="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700">
-                        @endif
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#151F17]/90 via-[#151F17]/30 to-transparent"></div>
-
-                        <div class="relative z-10 flex justify-end">
-                            <span class="w-8 h-8 rounded-full bg-[#F7F7F3]/90 text-[#1D2B20] flex items-center justify-center text-xs font-bold group-hover:bg-white transition">
+                       class="vibrant-card reveal-up group relative overflow-hidden p-3 flex flex-col justify-between">
+                        <div class="relative aspect-[4/5] overflow-hidden rounded-xl bg-white mb-3">
+                            @if($cat->image_path)
+                                <img src="{{ $demoAssetUrl($cat->image_path) }}" alt="{{ $cat->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                            @endif
+                            <span class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-[#EEF2EC] text-[#213224] group-hover:bg-[#213224] group-hover:text-white flex items-center justify-center text-xs font-bold shadow-xs transition">
                                 ↗
                             </span>
                         </div>
 
-                        <div class="relative z-10 space-y-1">
-                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#F7F7F3]/90 text-[#1D2B20] text-[10px] font-semibold uppercase tracking-wider">
+                        <div class="px-1.5 pb-1.5 space-y-1">
+                            <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5A665C]">
                                 Department
                             </span>
-                            <h3 class="font-editorial text-2xl font-semibold leading-tight pt-1">{{ $cat->name }}</h3>
-                            <span class="inline-flex items-center gap-1.5 text-xs text-[#E2E8E2] group-hover:text-white transition">
-                                Explore →
+                            <h3 class="font-editorial text-xl sm:text-2xl font-semibold leading-tight text-[#182119]">{{ $cat->name }}</h3>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[#213224] group-hover:translate-x-0.5 transition">
+                                Explore Collection →
                             </span>
                         </div>
                     </a>
@@ -560,11 +569,12 @@
             </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
                 @foreach(($c['items'] ?? []) as $idx => $ig)
-                    @php $igImg = !empty($ig['image_url']) ? $ig['image_url'] : $fallbackPhotos[$idx % count($fallbackPhotos)]; @endphp
-                    <a href="{{ $ig['link'] ?? route('shop') }}" class="reveal-up group aspect-square overflow-hidden rounded-2xl bg-[#18231A] text-white p-5 flex items-end relative shadow-sm">
-                        <img src="{{ $igImg }}" alt="{{ $ig['caption'] ?? '' }}" class="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700">
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#141D15]/80 via-transparent to-transparent"></div>
-                        <span class="relative z-10 text-xs font-medium">{{ $ig['caption'] ?? '' }}</span>
+                    @php $igImg = $demoAssetUrl($ig['image_url'] ?? null, $fallbackPhotos[$idx % count($fallbackPhotos)]); @endphp
+                    <a href="{{ $ig['link'] ?? route('shop') }}" class="vibrant-card reveal-up group overflow-hidden p-3 flex flex-col justify-between">
+                        <div class="aspect-[4/5] overflow-hidden rounded-xl bg-white mb-2.5">
+                            <img src="{{ $igImg }}" alt="{{ $ig['caption'] ?? '' }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        </div>
+                        <span class="px-1.5 pb-1 text-xs font-medium text-[#182119]">{{ $ig['caption'] ?? '' }}</span>
                     </a>
                 @endforeach
             </div>

@@ -196,9 +196,18 @@ class Product extends Model
             return '/images/placeholder-product.svg';
         }
 
-        return str_starts_with($p, '/') || str_starts_with($p, 'http')
+        $url = str_starts_with($p, '/') || str_starts_with($p, 'http')
             ? $p
             : '/storage/'.ltrim($p, '/');
+
+        if (str_starts_with($url, '/demo-assets/') && ! str_contains($url, '?')) {
+            $full = public_path(ltrim($url, '/'));
+            if (is_file($full)) {
+                $url .= '?v='.filemtime($full);
+            }
+        }
+
+        return $url;
     }
 
     public function secondaryImageUrl(): ?string
