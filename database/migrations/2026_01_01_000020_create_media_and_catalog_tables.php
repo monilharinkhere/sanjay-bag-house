@@ -47,6 +47,7 @@ return new class extends Migration
             $table->string('website_url')->nullable();
             $table->boolean('is_featured')->default(false)->index();
             $table->boolean('is_active')->default(true)->index();
+            $table->boolean('is_visible')->default(true)->index();
             $table->integer('sort_order')->default(0);
             $table->string('meta_title')->nullable();
             $table->text('meta_description')->nullable();
@@ -133,11 +134,14 @@ return new class extends Migration
             $table->decimal('length_cm', 8, 2)->nullable();
             $table->decimal('width_cm', 8, 2)->nullable();
             $table->decimal('height_cm', 8, 2)->nullable();
+            $table->string('material', 180)->nullable();
+            $table->string('dimensions', 180)->nullable();
             $table->string('featured_image')->nullable();
             $table->string('video_url')->nullable();
             $table->json('attributes_config')->nullable();
             $table->json('specifications')->nullable();
             $table->json('tags')->nullable();
+            $table->integer('sort_order')->default(0)->index();
             $table->boolean('is_featured')->default(false)->index();
             $table->boolean('is_new')->default(false)->index();
             $table->boolean('is_trending')->default(false)->index();

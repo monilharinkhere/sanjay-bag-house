@@ -80,6 +80,9 @@ class AppServiceProvider extends ServiceProvider
                 if (config('database.default') === 'sqlite' && ! Schema::hasTable('users')) {
                     \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
                     (new \Database\Seeders\DatabaseSeeder())->run();
+                    \App\Support\SchemaAutoUpgrader::markCurrent();
+                } else {
+                    \App\Support\SchemaAutoUpgrader::ensureUpToDate();
                 }
 
                 if (Schema::hasTable('settings')) {

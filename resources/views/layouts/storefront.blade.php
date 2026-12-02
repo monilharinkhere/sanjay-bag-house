@@ -345,12 +345,26 @@
     <div class="store-container py-14 lg:py-18 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
         <div class="lg:col-span-4 space-y-4">
             <div class="font-tech text-[10px] uppercase tracking-[0.26em] text-[#D8BE8B]">[ 00 // STUDIO MANIFESTO ]</div>
-            <div class="font-kinetic text-2xl tracking-tight uppercase text-[#F7F7F3] font-extrabold">{{ $siteSettings['store_name'] }}</div>
-            <p class="text-sm text-[#B5C1B6] leading-relaxed max-w-sm">{{ $siteSettings['footer_about'] }}</p>
-            <div class="font-tech text-[11px] text-[#93A295] space-y-1.5 pt-2">
-                <div>{{ $siteSettings['business_address_line1'] }}, {{ $siteSettings['business_city'] }} {{ $siteSettings['business_postal_code'] }}</div>
-                <div>{{ $siteSettings['support_phone'] }} · {{ $siteSettings['store_email'] }}</div>
-            </div>
+            <div class="font-kinetic text-2xl tracking-tight uppercase text-[#F7F7F3] font-extrabold">{{ $siteSettings['store_name'] ?: 'Sanjay Bag House' }}</div>
+            @if(!empty($siteSettings['footer_about']))
+                <p class="text-sm text-[#B5C1B6] leading-relaxed max-w-sm">{{ $siteSettings['footer_about'] }}</p>
+            @endif
+            @php
+                $addrLine = implode(', ', array_filter([
+                    $siteSettings['business_address_line1'] ?? '',
+                    trim(($siteSettings['business_city'] ?? '') . ' ' . ($siteSettings['business_postal_code'] ?? '')),
+                ]));
+                $contactLine = implode(' · ', array_filter([
+                    $siteSettings['support_phone'] ?? '',
+                    $siteSettings['store_email'] ?? '',
+                ]));
+            @endphp
+            @if($addrLine !== '' || $contactLine !== '')
+                <div class="font-tech text-[11px] text-[#93A295] space-y-1.5 pt-2">
+                    @if($addrLine !== '')<div>{{ $addrLine }}</div>@endif
+                    @if($contactLine !== '')<div>{{ $contactLine }}</div>@endif
+                </div>
+            @endif
         </div>
 
         <div class="lg:col-span-2 space-y-3">
@@ -393,16 +407,28 @@
         </div>
     </div>
 
+    @php
+        $devCredit = $settingsService->developerCreditConfig();
+    @endphp
     <div class="border-t border-white/10">
-        <div class="store-container py-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-tech text-[11px] uppercase tracking-[0.16em] text-[#88968A]">
-            <div>{{ $siteSettings['footer_copyright'] }}</div>
-            <div class="flex flex-wrap items-center gap-5">
+        <div class="store-container py-6 flex flex-col lg:flex-row items-center justify-between gap-4 font-tech text-[11px] uppercase tracking-[0.16em] text-[#88968A]">
+            <div>{{ $siteSettings['footer_copyright'] ?: ('© ' . date('Y') . ' ' . ($siteSettings['store_name'] ?: 'Sanjay Bag House') . '.') }}</div>
+
+            @if(!empty($devCredit['should_render']) && ($devCredit['alignment'] ?? 'split') === 'split')
+                @include('storefront.partials.developer-credit', ['devCredit' => $devCredit, 'inlineMode' => true])
+            @endif
+
+            <div class="flex flex-wrap items-center justify-center gap-5">
                 <a href="{{ route('page.show', 'privacy-policy') }}" class="hover:text-white transition">Privacy</a>
                 <a href="{{ route('page.show', 'terms-and-conditions') }}" class="hover:text-white transition">Terms</a>
                 <a href="{{ route('admin.login') }}" data-no-transition class="hover:text-white transition">Admin Studio</a>
             </div>
         </div>
     </div>
+
+    @if(!empty($devCredit['should_render']) && ($devCredit['alignment'] ?? 'split') !== 'split')
+        @include('storefront.partials.developer-credit', ['devCredit' => $devCredit, 'inlineMode' => false])
+    @endif
 </footer>
 
 {{-- Mobile Navigation Drawer --}}

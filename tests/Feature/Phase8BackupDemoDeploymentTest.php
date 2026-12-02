@@ -14,14 +14,20 @@ class Phase8BackupDemoDeploymentTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_manual_seed_has_no_web_installer_and_all_admin_storefront_backup_and_demo_modules_work(): void
+    public function test_installer_locks_automatically_once_seeded_and_all_admin_storefront_backup_and_demo_modules_work(): void
     {
-        // Web installer routes do not exist
-        $this->assertFalse(\Illuminate\Support\Facades\Route::has('install.index'));
-        $this->get('/install')->assertNotFound();
+        $lockPath = \App\Support\InstallerState::lockFilePath();
+        @unlink($lockPath);
 
-        // Manual database seed (simulating `php artisan migrate --seed --force` on Hostinger)
+        // Before seeding, fresh un-installed database allows Guided Setup Wizard
+        $this->assertTrue(\Illuminate\Support\Facades\Route::has('install.index'));
+        $this->get('/install')->assertOk();
+
+        // Manual database seed (simulating `php artisan migrate --force` + initial setup on Hostinger)
         $this->seed(DatabaseSeeder::class);
+
+        // Once an admin account exists, /install is strictly locked with 403 Forbidden
+        $this->get('/install')->assertForbidden();
 
         $admin = User::where('is_admin', true)->firstOrFail();
         $this->actingAs($admin);

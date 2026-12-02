@@ -21,10 +21,48 @@ class MediaService
         'video/mp4', 'video/webm', 'application/pdf',
     ];
 
+    public const MIME_TO_SAFE_EXT = [
+        'image/jpeg' => 'jpg',
+        'image/jpg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+        'image/gif' => 'gif',
+        'image/svg+xml' => 'svg',
+        'image/x-icon' => 'ico',
+        'image/vnd.microsoft.icon' => 'ico',
+        'video/mp4' => 'mp4',
+        'video/webm' => 'webm',
+        'application/pdf' => 'pdf',
+    ];
+
+    public static function sanitizeSvgContent(string $svg): string
+    {
+        // Strip <script>, <foreignObject>, <iframe>, <object>, <embed>, on* event handlers, and javascript:/data:text/html URIs
+        $clean = preg_replace('#<(script|foreignObject|iframe|object|embed)\b[^>]*>.*?</\1>#is', '', $svg) ?? '';
+        $clean = preg_replace('#<(script|foreignObject|iframe|object|embed)\b[^>]*/?>#is', '', $clean) ?? '';
+        $clean = preg_replace('/\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $clean) ?? '';
+        $clean = preg_replace('/(?:xlink:href|href|src)\s*=\s*(?:"\s*(?:javascript|vbscript|data:text\/html)[^"]*"|\'\s*(?:javascript|vbscript|data:text\/html)[^\']*\')/i', '', $clean) ?? '';
+
+        return $clean;
+    }
+
     public function upload(UploadedFile $file, ?int $folderId = null, ?string $altText = null, bool $isDemo = false): MediaFile
     {
-        $mime = $file->getMimeType() ?: $file->getClientMimeType();
-        $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'bin');
+        $mime = strtolower((string) ($file->getMimeType() ?: $file->getClientMimeType()));
+        if (! in_array($mime, self::ALLOWED_MIMES, true)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'file' => 'Unsupported or unsafe file MIME type.',
+            ]);
+        }
+
+        $clientExt = strtolower((string) $file->getClientOriginalExtension());
+        $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'mp4', 'webm', 'pdf'];
+        $ext = self::MIME_TO_SAFE_EXT[$mime] ?? (in_array($clientExt, $allowedExts, true) ? $clientExt : 'bin');
+        if ($ext === 'bin') {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'file' => 'Executable or unrecognized file extensions are prohibited.',
+            ]);
+        }
 
         $safeBase = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'asset';
         $uniqueName = $safeBase.'-'.Str::lower(Str::random(6)).'.'.$ext;
@@ -32,6 +70,9 @@ class MediaService
         $storedPath = $file->storeAs($dir, $uniqueName, 'public');
 
         $fullDiskPath = Storage::disk('public')->path($storedPath);
+        if ($ext === 'svg' && is_file($fullDiskPath)) {
+            file_put_contents($fullDiskPath, self::sanitizeSvgContent((string) file_get_contents($fullDiskPath)));
+        }
         $width = null;
         $height = null;
         $webpPath = null;

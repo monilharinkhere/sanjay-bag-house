@@ -190,6 +190,7 @@ class CategoryController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string'],
             'logo_path' => ['nullable', 'string', 'max:255'],
+            'sort_order' => ['nullable', 'integer'],
         ]);
 
         $slug = Str::slug($data['name']);
@@ -197,21 +198,90 @@ class CategoryController extends Controller
             $slug .= '-'.Str::lower(Str::random(4));
         }
 
-        Brand::create([
+        $visible = $request->has('is_visible') ? $request->boolean('is_visible') : true;
+
+        $brand = Brand::create([
             'name' => $data['name'],
             'slug' => $slug,
             'description' => $data['description'] ?? null,
             'logo_path' => $data['logo_path'] ?? null,
+            'sort_order' => (int) ($data['sort_order'] ?? 0),
             'is_featured' => $request->boolean('is_featured'),
-            'is_active' => true,
+            'is_active' => $visible,
+            'is_visible' => $visible,
         ]);
+
+        AuditLogService::log('brand.created', 'categories', "Created brand {$brand->name}", $brand);
 
         return back()->with('success', "Brand '{$data['name']}' added.");
     }
 
+    public function updateBrand(Request $request, Brand $brand): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'description' => ['nullable', 'string'],
+            'logo_path' => ['nullable', 'string', 'max:255'],
+            'sort_order' => ['nullable', 'integer'],
+        ]);
+
+        $visible = $request->has('is_visible')
+            ? $request->boolean('is_visible')
+            : ($request->has('is_active') ? $request->boolean('is_active') : (bool) $brand->is_visible);
+
+        $brand->update([
+            'name' => $data['name'],
+            'description' => $data['description'] ?? null,
+            'logo_path' => $data['logo_path'] ?? $brand->logo_path,
+            'sort_order' => (int) ($data['sort_order'] ?? $brand->sort_order ?? 0),
+            'is_featured' => $request->has('is_featured') ? $request->boolean('is_featured') : $brand->is_featured,
+            'is_active' => $visible,
+            'is_visible' => $visible,
+        ]);
+
+        AuditLogService::log('brand.updated', 'categories', "Updated brand {$brand->name}", $brand);
+
+        return back()->with('success', "Brand '{$brand->name}' updated.");
+    }
+
+    public function updateCollection(Request $request, Collection $collection): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'description' => ['nullable', 'string'],
+            'sort_order' => ['nullable', 'integer'],
+            'image_path' => ['nullable', 'string', 'max:255'],
+            'product_ids' => ['nullable', 'array'],
+            'product_ids.*' => ['integer', 'exists:products,id'],
+            'meta_title' => ['nullable', 'string', 'max:180'],
+            'meta_description' => ['nullable', 'string', 'max:320'],
+        ]);
+
+        $collection->update([
+            'name' => $data['name'],
+            'description' => $data['description'] ?? null,
+            'sort_order' => (int) ($data['sort_order'] ?? $collection->sort_order ?? 0),
+            'image_path' => $data['image_path'] ?? $collection->image_path,
+            'is_featured' => $request->has('is_featured') ? $request->boolean('is_featured') : $collection->is_featured,
+            'is_visible' => $request->has('is_visible') ? $request->boolean('is_visible') : $collection->is_visible,
+            'meta_title' => $data['meta_title'] ?? $collection->meta_title,
+            'meta_description' => $data['meta_description'] ?? $collection->meta_description,
+        ]);
+
+        if ($collection->type === 'manual' && $request->has('product_ids')) {
+            $collection->products()->sync((array) ($data['product_ids'] ?? []));
+        }
+
+        AuditLogService::log('collection.updated', 'categories', "Updated collection {$collection->name}", $collection);
+
+        return back()->with('success', "Collection '{$collection->name}' updated.");
+    }
+
     public function destroyBrand(Brand $brand): RedirectResponse
     {
+        $name = $brand->name;
         $brand->delete();
+        AuditLogService::log('brand.deleted', 'categories', "Deleted brand {$name}");
 
         return back()->with('success', 'Brand deleted.');
     }

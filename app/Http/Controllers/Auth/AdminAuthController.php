@@ -17,7 +17,7 @@ class AdminAuthController extends Controller
 {
     public function showLogin(): View|RedirectResponse
     {
-        if (Auth::check() && Auth::user()->is_admin && Auth::user()->status === 'active') {
+        if (Auth::check() && Auth::user()->isStaff() && Auth::user()->status === 'active') {
             return redirect()->route('admin.dashboard');
         }
 
@@ -50,7 +50,7 @@ class AdminAuthController extends Controller
         /** @var \App\Models\User $user */
         $user = Auth::user();
 
-        if (! $user->is_admin || $user->status !== 'active') {
+        if (! $user->isStaff() || $user->status !== 'active') {
             Auth::logout();
             RateLimiter::hit($throttleKey, 60);
             throw ValidationException::withMessages([
@@ -82,7 +82,7 @@ class AdminAuthController extends Controller
     public function showTwoFactorChallenge(Request $request): View|RedirectResponse
     {
         $user = Auth::user();
-        if (! $user || ! $user->is_admin) {
+        if (! $user || ! $user->isStaff()) {
             return redirect()->route('admin.login');
         }
         if (! $user->two_factor_enabled || $request->session()->get('admin_2fa_verified', false)) {

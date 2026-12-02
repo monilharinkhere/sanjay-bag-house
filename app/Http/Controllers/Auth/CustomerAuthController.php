@@ -156,11 +156,25 @@ class CustomerAuthController extends Controller
                 ]
             );
 
-            // Log reset link in mail log / flash instructions when using local log mailer
-            logger()->info('Password reset link generated', [
-                'email' => $user->email,
-                'url' => route('password.reset', ['token' => $plainToken, 'email' => $user->email]),
-            ]);
+            $resetUrl = route('password.reset', ['token' => $plainToken, 'email' => $user->email]);
+
+            try {
+                \Illuminate\Support\Facades\Mail::raw(
+                    "Reset your password for ".config('app.name', 'Sanjay Bag House').":\n\n{$resetUrl}\n\nThis link expires in 60 minutes.",
+                    function ($message) use ($user) {
+                        $message->to($user->email)->subject('Password Reset Instructions — '.config('app.name', 'Sanjay Bag House'));
+                    }
+                );
+            } catch (\Throwable $e) {
+                logger()->warning('Password reset email delivery failed: '.$e->getMessage());
+            }
+
+            if (! app()->environment('production')) {
+                logger()->info('Password reset link generated', [
+                    'email' => $user->email,
+                    'url' => $resetUrl,
+                ]);
+            }
         }
 
         return back()->with('status', 'If an account matches that email address, password recovery instructions have been dispatched.');
@@ -192,7 +206,7 @@ class CustomerAuthController extends Controller
             ]);
         }
 
-        if ($record->created_at && now()->diffInMinutes($record->created_at) > 60) {
+        if ($record->created_at && \Illuminate\Support\Carbon::parse($record->created_at)->diffInMinutes(now()) > 60) {
             DB::table('password_reset_tokens')->where('email', Str::lower($data['email']))->delete();
             throw ValidationException::withMessages([
                 'email' => 'This password reset link has expired. Please request a new one.',

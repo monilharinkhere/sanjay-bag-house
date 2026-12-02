@@ -18,7 +18,7 @@ class EnsureAdminAccess
         /** @var \App\Models\User $user */
         $user = Auth::user();
 
-        if (! $user->is_admin || $user->status !== 'active') {
+        if (! $user->isStaff() || $user->status !== 'active') {
             Auth::logout();
 
             return redirect()->route('admin.login')->withErrors([

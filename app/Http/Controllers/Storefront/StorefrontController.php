@@ -51,7 +51,7 @@ class StorefrontController extends Controller
 
     public function shop(Request $request): View
     {
-        $query = Product::publishedForStorefront()->with(['primaryCategory', 'variants', 'brand']);
+        $query = Product::publishedForStorefront()->with(['primaryCategory', 'variants', 'brand', 'images']);
         $this->applyCatalogFilters($query, $request);
 
         return view('storefront.shop', [
@@ -59,7 +59,7 @@ class StorefrontController extends Controller
             'subtitle' => 'Explore handcrafted luggage, executive briefcases, backpacks, and everyday leather goods.',
             'products' => $query->paginate(12)->withQueryString(),
             'categories' => Category::visible()->whereNull('parent_id')->with('children')->orderBy('sort_order')->get(),
-            'brands' => Brand::where('is_visible', true)->orderBy('name')->get(),
+            'brands' => Brand::visible()->orderBy('sort_order')->orderBy('name')->get(),
             'activeCategory' => null,
         ]);
     }
@@ -69,9 +69,9 @@ class StorefrontController extends Controller
         $category = Category::where('slug', $slug)->where('is_visible', true)->with('children')->firstOrFail();
         $catIds = array_merge([$category->id], $category->children->pluck('id')->all());
 
-        $query = Product::publishedForStorefront()->with(['primaryCategory', 'variants', 'brand'])
+        $query = Product::publishedForStorefront()->with(['primaryCategory', 'variants', 'brand', 'images'])
             ->where(function (Builder $q) use ($catIds) {
-                $q->whereIn('primary_category_id', $catIds)
+                $q->whereIn('products.primary_category_id', $catIds)
                     ->orWhereHas('categories', fn ($cq) => $cq->whereIn('categories.id', $catIds));
             });
 
@@ -82,7 +82,7 @@ class StorefrontController extends Controller
             'subtitle' => $category->description,
             'products' => $query->paginate(12)->withQueryString(),
             'categories' => Category::visible()->whereNull('parent_id')->with('children')->orderBy('sort_order')->get(),
-            'brands' => Brand::where('is_visible', true)->orderBy('name')->get(),
+            'brands' => Brand::visible()->orderBy('sort_order')->orderBy('name')->get(),
             'activeCategory' => $category,
             'metaTitle' => $category->meta_title ?: $category->name,
             'metaDescription' => $category->meta_description ?: $category->description,
@@ -99,7 +99,7 @@ class StorefrontController extends Controller
     public function collection(Request $request, string $slug, CollectionService $collectionService): View
     {
         $collection = Collection::where('slug', $slug)->where('is_visible', true)->firstOrFail();
-        $query = $collectionService->queryForCollection($collection)->with(['primaryCategory', 'variants', 'brand']);
+        $query = $collectionService->queryForCollection($collection)->with(['primaryCategory', 'variants', 'brand', 'images']);
         $this->applyCatalogFilters($query, $request);
 
         return view('storefront.shop', [
@@ -107,7 +107,7 @@ class StorefrontController extends Controller
             'subtitle' => $collection->description,
             'products' => $query->paginate(12)->withQueryString(),
             'categories' => Category::visible()->whereNull('parent_id')->with('children')->orderBy('sort_order')->get(),
-            'brands' => Brand::where('is_visible', true)->orderBy('name')->get(),
+            'brands' => Brand::visible()->orderBy('sort_order')->orderBy('name')->get(),
             'activeCategory' => null,
             'activeCollection' => $collection,
             'metaTitle' => $collection->meta_title ?: $collection->name,
@@ -140,19 +140,19 @@ class StorefrontController extends Controller
             ->all();
         session(['recently_viewed' => $recentIds]);
 
-        $related = $product->relatedProducts()->publishedForStorefront()->with(['primaryCategory', 'variants'])->take(4)->get();
+        $related = $product->relatedProducts()->publishedForStorefront()->with(['primaryCategory', 'variants', 'images'])->take(4)->get();
         if ($related->isEmpty() && $product->primary_category_id) {
             $related = Product::publishedForStorefront()
-                ->with(['primaryCategory', 'variants'])
-                ->where('primary_category_id', $product->primary_category_id)
-                ->where('id', '!=', $product->id)
+                ->with(['primaryCategory', 'variants', 'images'])
+                ->where('products.primary_category_id', $product->primary_category_id)
+                ->where('products.id', '!=', $product->id)
                 ->take(4)
                 ->get();
         }
 
         $otherRecentIds = array_values(array_diff($recentIds, [$product->id]));
         $recentlyViewed = ! empty($otherRecentIds)
-            ? Product::publishedForStorefront()->with(['primaryCategory', 'variants'])->whereIn('id', array_slice($otherRecentIds, 0, 4))->get()
+            ? Product::publishedForStorefront()->with(['primaryCategory', 'variants', 'images'])->whereIn('products.id', array_slice($otherRecentIds, 0, 4))->get()
             : collect();
 
         $inWishlist = Wishlist::when(
@@ -207,16 +207,18 @@ class StorefrontController extends Controller
         }
 
         $items = Product::publishedForStorefront()
-            ->with('primaryCategory')
+            ->with(['primaryCategory', 'images'])
             ->where(function ($sq) use ($q) {
-                $sq->where('name', 'like', "%{$q}%")
-                    ->orWhere('sku', 'like', "%{$q}%")
-                    ->orWhere('short_description', 'like', "%{$q}%")
-                    ->orWhere('description', 'like', "%{$q}%")
-                    ->orWhere('material', 'like', "%{$q}%")
-                    ->orWhereHas('primaryCategory', fn ($cq) => $cq->where('name', 'like', "%{$q}%"))
-                    ->orWhereHas('variants', fn ($vq) => $vq->where('name', 'like', "%{$q}%"));
+                $sq->where('products.name', 'like', "%{$q}%")
+                    ->orWhere('products.sku', 'like', "%{$q}%")
+                    ->orWhere('products.short_description', 'like', "%{$q}%")
+                    ->orWhere('products.description', 'like', "%{$q}%")
+                    ->orWhere('products.material', 'like', "%{$q}%")
+                    ->orWhereHas('primaryCategory', fn ($cq) => $cq->where('categories.name', 'like', "%{$q}%"))
+                    ->orWhereHas('variants', fn ($vq) => $vq->where('product_variants.name', 'like', "%{$q}%"));
             })
+            ->orderByDesc('products.is_featured')
+            ->orderBy('products.sort_order')
             ->limit(6)
             ->get()
             ->map(fn (Product $p) => [
@@ -304,46 +306,49 @@ class StorefrontController extends Controller
     {
         if ($request->filled('q')) {
             $s = $request->string('q');
-            $query->where(fn ($q) => $q->where('name', 'like', "%{$s}%")
-                ->orWhere('sku', 'like', "%{$s}%")
-                ->orWhere('short_description', 'like', "%{$s}%")
-                ->orWhere('description', 'like', "%{$s}%")
-                ->orWhere('material', 'like', "%{$s}%")
-                ->orWhereHas('primaryCategory', fn ($cq) => $cq->where('name', 'like', "%{$s}%"))
-                ->orWhereHas('variants', fn ($vq) => $vq->where('name', 'like', "%{$s}%")));
+            $query->where(fn ($q) => $q->where('products.name', 'like', "%{$s}%")
+                ->orWhere('products.sku', 'like', "%{$s}%")
+                ->orWhere('products.short_description', 'like', "%{$s}%")
+                ->orWhere('products.description', 'like', "%{$s}%")
+                ->orWhere('products.material', 'like', "%{$s}%")
+                ->orWhereHas('primaryCategory', fn ($cq) => $cq->where('categories.name', 'like', "%{$s}%"))
+                ->orWhereHas('variants', fn ($vq) => $vq->where('product_variants.name', 'like', "%{$s}%")));
         }
         if ($request->filled('category')) {
             $cat = Category::where('slug', $request->string('category'))->first();
             if ($cat) {
-                $query->where('primary_category_id', $cat->id);
+                $query->where('products.primary_category_id', $cat->id);
             }
         }
         if ($request->filled('brand')) {
             $brand = Brand::where('slug', $request->string('brand'))->first();
             if ($brand) {
-                $query->where('brand_id', $brand->id);
+                $query->where('products.brand_id', $brand->id);
             }
         }
         if ($request->filled('min_price')) {
-            $query->whereRaw('COALESCE(sale_price, regular_price) >= ?', [(float) $request->input('min_price')]);
+            $query->whereRaw('COALESCE(products.sale_price, products.regular_price) >= ?', [(float) $request->input('min_price')]);
         }
         if ($request->filled('max_price')) {
-            $query->whereRaw('COALESCE(sale_price, regular_price) <= ?', [(float) $request->input('max_price')]);
+            $query->whereRaw('COALESCE(products.sale_price, products.regular_price) <= ?', [(float) $request->input('max_price')]);
         }
         if ($request->boolean('in_stock')) {
-            $query->where(fn ($q) => $q->where('manage_stock', false)->orWhere('stock_quantity', '>', 0)->orWhere('allow_backorders', true));
+            $query->where(fn ($q) => $q->where('products.manage_stock', false)->orWhere('products.stock_quantity', '>', 0)->orWhere('products.allow_backorders', true));
         }
         if ($request->boolean('on_sale')) {
-            $query->whereNotNull('sale_price')->whereColumn('sale_price', '<', 'regular_price');
+            $query->whereNotNull('products.sale_price')->whereColumn('products.sale_price', '<', 'products.regular_price');
         }
 
+        // Clear any pre-attached relation/pivot ordering before applying explicit catalog sort
+        $query->reorder();
+
         match ((string) $request->query('sort', 'featured')) {
-            'newest' => $query->latest(),
-            'price_asc' => $query->orderByRaw('COALESCE(sale_price, regular_price) ASC'),
-            'price_desc' => $query->orderByRaw('COALESCE(sale_price, regular_price) DESC'),
-            'best_selling' => $query->orderByDesc('sales_count'),
-            'rating' => $query->orderByDesc('rating_avg'),
-            default => $query->orderByDesc('is_featured')->orderBy('sort_order')->latest(),
+            'newest' => $query->orderByDesc('products.created_at')->orderByDesc('products.id'),
+            'price_asc' => $query->orderByRaw('COALESCE(products.sale_price, products.regular_price) ASC')->orderBy('products.sort_order'),
+            'price_desc' => $query->orderByRaw('COALESCE(products.sale_price, products.regular_price) DESC')->orderBy('products.sort_order'),
+            'best_selling' => $query->orderByDesc('products.sales_count')->orderBy('products.sort_order'),
+            'rating' => $query->orderByDesc('products.rating_avg')->orderByDesc('products.rating_count'),
+            default => $query->orderByDesc('products.is_featured')->orderBy('products.sort_order')->orderByDesc('products.created_at'),
         };
     }
 }

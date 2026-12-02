@@ -21,12 +21,20 @@ use App\Http\Controllers\Admin\ShippingController;
 use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\CustomerAuthController;
+use App\Http\Controllers\InstallerController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\ContentController;
 use App\Http\Controllers\Storefront\CustomerAccountController;
 use App\Http\Controllers\Storefront\StorefrontController;
 use Illuminate\Support\Facades\Route;
+
+// Guided Production Installer (Strictly locked with HTTP 403 once installed)
+Route::prefix('install')->name('install.')->middleware('throttle:15,1')->group(function () {
+    Route::get('/', [InstallerController::class, 'index'])->name('index');
+    Route::post('/test-db', [InstallerController::class, 'testDatabase'])->name('test-db');
+    Route::post('/', [InstallerController::class, 'install'])->name('run');
+});
 
 // Storefront Public Catalog, Instant Search, Quick View & Wishlist
 Route::get('/', [StorefrontController::class, 'home'])->name('home');
@@ -37,7 +45,7 @@ Route::get('/category/{slug}', [StorefrontController::class, 'category'])->name(
 Route::get('/collections', [StorefrontController::class, 'collectionsIndex'])->name('collections.index');
 Route::get('/collection/{slug}', [StorefrontController::class, 'collection'])->name('collection.show');
 Route::get('/product/{slug}', [StorefrontController::class, 'product'])->name('product.show');
-Route::post('/product/{product}/reviews', [StorefrontController::class, 'storeReview'])->name('product.reviews.store');
+Route::post('/product/{product}/reviews', [StorefrontController::class, 'storeReview'])->middleware('throttle:10,1')->name('product.reviews.store');
 Route::get('/wishlist', [StorefrontController::class, 'wishlist'])->name('wishlist.index');
 Route::post('/wishlist/toggle', [StorefrontController::class, 'toggleWishlist'])->name('wishlist.toggle');
 Route::get('/track-order', [CustomerAccountController::class, 'trackOrder'])->name('order.track');
@@ -50,12 +58,12 @@ Route::get('/cart/json', [CartController::class, 'json'])->name('cart.json');
 Route::post('/cart/items', [CartController::class, 'addItem'])->name('cart.items.store');
 Route::patch('/cart/items/{item}', [CartController::class, 'updateItem'])->name('cart.items.update');
 Route::delete('/cart/items/{item}', [CartController::class, 'removeItem'])->name('cart.items.destroy');
-Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->name('cart.coupon.apply');
+Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->middleware('throttle:20,1')->name('cart.coupon.apply');
 Route::delete('/cart/coupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
 Route::get('/cart/shipping-estimate', [CartController::class, 'shippingEstimate'])->name('cart.shipping-estimate');
 
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-Route::post('/checkout', [CheckoutController::class, 'placeOrder'])->name('checkout.place');
+Route::post('/checkout', [CheckoutController::class, 'placeOrder'])->middleware('throttle:15,1')->name('checkout.place');
 Route::get('/checkout/confirmation/{orderNumber}', [CheckoutController::class, 'confirmation'])->name('checkout.confirmation');
 Route::get('/checkout/invoice/{orderNumber}', [CheckoutController::class, 'invoice'])->name('checkout.invoice');
 Route::post('/checkout/razorpay/{orderNumber}/verify', [CheckoutController::class, 'verifyRazorpay'])->name('checkout.razorpay.verify');
@@ -86,24 +94,24 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
 
 // Customer Authentication & Password Recovery
 Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [CustomerAuthController::class, 'login'])->name('login.submit');
+Route::post('/login', [CustomerAuthController::class, 'login'])->middleware('throttle:15,1')->name('login.submit');
 Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [CustomerAuthController::class, 'register'])->name('register.submit');
+Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:10,1')->name('register.submit');
 Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
 Route::get('/forgot-password', [CustomerAuthController::class, 'showForgotPassword'])->name('password.request');
-Route::post('/forgot-password', [CustomerAuthController::class, 'sendResetLink'])->name('password.email');
+Route::post('/forgot-password', [CustomerAuthController::class, 'sendResetLink'])->middleware('throttle:8,1')->name('password.email');
 Route::get('/reset-password/{token}', [CustomerAuthController::class, 'showResetPassword'])->name('password.reset');
-Route::post('/reset-password', [CustomerAuthController::class, 'resetPassword'])->name('password.update');
+Route::post('/reset-password', [CustomerAuthController::class, 'resetPassword'])->middleware('throttle:8,1')->name('password.update');
 
 // Administrator Authentication & Two-Factor Challenge
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
+    Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:15,1')->name('login.submit');
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
 
     Route::middleware('admin')->group(function () {
         Route::get('/2fa/challenge', [AdminAuthController::class, 'showTwoFactorChallenge'])->name('2fa.challenge');
-        Route::post('/2fa/challenge', [AdminAuthController::class, 'verifyTwoFactor'])->name('2fa.verify');
+        Route::post('/2fa/challenge', [AdminAuthController::class, 'verifyTwoFactor'])->middleware('throttle:10,1')->name('2fa.verify');
 
         // Dashboard & Global Command Search
         Route::get('/', [DashboardController::class, 'index'])->middleware('admin:dashboard.view')->name('dashboard');
@@ -111,9 +119,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard/export', [DashboardController::class, 'exportReport'])->middleware('admin:dashboard.export')->name('dashboard.export');
         Route::get('/command-search', [DashboardController::class, 'commandSearch'])->name('command-search');
 
-        // Business Settings
+        // Website & Business Settings
         Route::get('/settings', [SettingsController::class, 'index'])->middleware('admin:settings.view')->name('settings.index');
         Route::post('/settings', [SettingsController::class, 'update'])->middleware('admin:settings.edit')->name('settings.update');
+        Route::post('/settings/developer-credit/reset', [SettingsController::class, 'resetDeveloperCredit'])->middleware('admin:settings.edit')->name('settings.developer-credit.reset');
 
         // Products, Variants, CSV Import/Export & Reviews
         Route::get('/products', [ProductController::class, 'index'])->middleware('admin:products.view')->name('products.index');
@@ -134,8 +143,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/categories/{category}', [CategoryController::class, 'updateCategory'])->middleware('admin:categories.edit')->name('categories.update');
         Route::delete('/categories/{category}', [CategoryController::class, 'destroyCategory'])->middleware('admin:categories.delete')->name('categories.destroy');
         Route::post('/collections', [CategoryController::class, 'storeCollection'])->middleware('admin:categories.create')->name('collections.store');
+        Route::put('/collections/{collection}', [CategoryController::class, 'updateCollection'])->middleware('admin:categories.edit')->name('collections.update');
         Route::delete('/collections/{collection}', [CategoryController::class, 'destroyCollection'])->middleware('admin:categories.delete')->name('collections.destroy');
         Route::post('/brands', [CategoryController::class, 'storeBrand'])->middleware('admin:categories.create')->name('brands.store');
+        Route::put('/brands/{brand}', [CategoryController::class, 'updateBrand'])->middleware('admin:categories.edit')->name('brands.update');
         Route::delete('/brands/{brand}', [CategoryController::class, 'destroyBrand'])->middleware('admin:categories.delete')->name('brands.destroy');
 
         // Inventory Management

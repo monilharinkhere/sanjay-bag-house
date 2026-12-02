@@ -327,10 +327,13 @@ class ProductController extends Controller
             'hsn_code' => ['nullable', 'string', 'max:24'],
             'stock_quantity' => ['required', 'integer', 'min:0'],
             'low_stock_threshold' => ['required', 'integer', 'min:0'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999999'],
             'weight_grams' => ['nullable', 'integer', 'min:0'],
             'length_cm' => ['nullable', 'numeric', 'min:0'],
             'width_cm' => ['nullable', 'numeric', 'min:0'],
             'height_cm' => ['nullable', 'numeric', 'min:0'],
+            'material' => ['nullable', 'string', 'max:180'],
+            'dimensions' => ['nullable', 'string', 'max:180'],
             'featured_image' => ['nullable', 'string', 'max:255'],
             'video_url' => ['nullable', 'string', 'max:255'],
             'tags_csv' => ['nullable', 'string', 'max:500'],
@@ -355,6 +358,7 @@ class ProductController extends Controller
         }
 
         return array_merge($validated, [
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
             'manage_stock' => $request->boolean('manage_stock', true),
             'allow_backorders' => $request->boolean('allow_backorders', false),
             'is_featured' => $request->boolean('is_featured'),

@@ -84,7 +84,13 @@ class User extends Authenticatable
 
     public function isStaff(): bool
     {
-        return (bool) $this->is_admin;
+        if ($this->is_admin) {
+            return true;
+        }
+
+        return $this->relationLoaded('roles')
+            ? $this->roles->isNotEmpty()
+            : $this->roles()->exists();
     }
 
     public function isSuperAdmin(): bool
@@ -93,7 +99,7 @@ class User extends Authenticatable
             return false;
         }
 
-        return $this->roles->contains('slug', 'super-admin');
+        return $this->roles->contains('slug', 'super-admin') || $this->roles()->doesntExist();
     }
 
     public function hasRole(string|array $slugs): bool
@@ -105,7 +111,7 @@ class User extends Authenticatable
 
     public function hasPermission(string $permissionSlug): bool
     {
-        if (! $this->is_admin || $this->status !== 'active') {
+        if ($this->status !== 'active' || ! $this->isStaff()) {
             return false;
         }
 

@@ -27,6 +27,7 @@ class Product extends Model
             'attributes_config' => 'array',
             'specifications' => 'array',
             'tags' => 'array',
+            'sort_order' => 'integer',
             'is_featured' => 'boolean',
             'is_new' => 'boolean',
             'is_trending' => 'boolean',
@@ -118,14 +119,14 @@ class Product extends Model
     {
         return $query
             ->where(function (Builder $q) {
-                $q->where('status', 'published')
+                $q->where('products.status', 'published')
                     ->orWhere(function (Builder $sq) {
-                        $sq->where('status', 'scheduled')
-                            ->whereNotNull('published_at')
-                            ->where('published_at', '<=', now());
+                        $sq->where('products.status', 'scheduled')
+                            ->whereNotNull('products.published_at')
+                            ->where('products.published_at', '<=', now());
                     });
             })
-            ->whereIn('visibility', ['visible', 'catalog']);
+            ->whereIn('products.visibility', ['visible', 'catalog']);
     }
 
     public function scopePublished(Builder $query): Builder

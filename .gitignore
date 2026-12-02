@@ -19,8 +19,11 @@
 /public/storage
 /releases
 /storage/*.key
+/storage/installed.lock
 /storage/pail
 /storage/framework/boot_path.marker
+/storage/framework/schema_version.flag
+/storage/framework/schema_upgrade.lock
 /storage/framework/views/*.php
 /storage/framework/sessions/*
 !/storage/framework/sessions/.gitignore
@@ -28,6 +31,7 @@
 !/storage/framework/cache/data/.gitignore
 /storage/app/public/*
 !/storage/app/public/.gitignore
+!/storage/app/public/.htaccess
 /storage/app/private/*
 !/storage/app/private/.gitignore
 /storage/app/backups

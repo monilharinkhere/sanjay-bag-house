@@ -325,35 +325,35 @@ class BuilderService
 
         switch ($section->section_type) {
             case 'featured_products':
-                $items = Product::publishedForStorefront()->with(['primaryCategory', 'variants'])->where('is_featured', true)->orderByDesc('sales_count')->latest()->limit($limit)->get();
+                $items = Product::publishedForStorefront()->with(['primaryCategory', 'variants', 'images'])->where('products.is_featured', true)->orderBy('products.sort_order')->orderByDesc('products.sales_count')->latest('products.created_at')->limit($limit)->get();
                 if ($items->isEmpty()) {
-                    $items = Product::publishedForStorefront()->with(['primaryCategory', 'variants'])->latest()->limit($limit)->get();
+                    $items = Product::publishedForStorefront()->with(['primaryCategory', 'variants', 'images'])->orderBy('products.sort_order')->latest('products.created_at')->limit($limit)->get();
                 }
                 $extra['products'] = $items;
                 break;
 
             case 'trending_products':
-                $extra['products'] = Product::publishedForStorefront()->with(['primaryCategory', 'variants'])
-                    ->orderByDesc('is_trending')->orderByDesc('views_count')->limit($limit)->get();
+                $extra['products'] = Product::publishedForStorefront()->with(['primaryCategory', 'variants', 'images'])
+                    ->orderByDesc('products.is_trending')->orderBy('products.sort_order')->orderByDesc('products.views_count')->limit($limit)->get();
                 break;
 
             case 'new_arrivals':
-                $extra['products'] = Product::publishedForStorefront()->with(['primaryCategory', 'variants'])
-                    ->orderByDesc('is_new')->latest()->limit($limit)->get();
+                $extra['products'] = Product::publishedForStorefront()->with(['primaryCategory', 'variants', 'images'])
+                    ->orderByDesc('products.is_new')->orderBy('products.sort_order')->latest('products.created_at')->limit($limit)->get();
                 break;
 
             case 'best_sellers':
-                $extra['products'] = Product::publishedForStorefront()->with(['primaryCategory', 'variants'])
-                    ->orderByDesc('sales_count')->latest()->limit($limit)->get();
+                $extra['products'] = Product::publishedForStorefront()->with(['primaryCategory', 'variants', 'images'])
+                    ->orderByDesc('products.sales_count')->orderBy('products.sort_order')->latest('products.created_at')->limit($limit)->get();
                 break;
 
             case 'product_carousel':
             case 'product_grid':
-                $q = Product::publishedForStorefront()->with(['primaryCategory', 'variants']);
+                $q = Product::publishedForStorefront()->with(['primaryCategory', 'variants', 'images']);
                 if (! empty($content['category_id'])) {
-                    $q->where('primary_category_id', (int) $content['category_id']);
+                    $q->where('products.primary_category_id', (int) $content['category_id']);
                 }
-                $extra['products'] = $q->orderByDesc('sales_count')->latest()->limit($limit)->get();
+                $extra['products'] = $q->orderBy('products.sort_order')->orderByDesc('products.sales_count')->latest('products.created_at')->limit($limit)->get();
                 break;
 
             case 'category_showcase':
@@ -365,10 +365,11 @@ class BuilderService
                 break;
 
             case 'brand_showcase':
-                $extra['brands'] = Brand::where('is_active', true)->orderBy('sort_order')->limit(8)->get();
+                $extra['brands'] = Brand::visible()->orderBy('sort_order')->limit(8)->get();
                 break;
 
             case 'customer_reviews':
+            case 'testimonials':
                 $extra['reviews'] = ProductReview::with('product')->where('status', 'approved')->orderByDesc('rating')->latest()->limit($limit)->get();
                 break;
 

@@ -40,6 +40,17 @@
     @if($sec->section_type === 'hero_fullscreen')
         @php
             $cutoutVer = @filemtime(public_path('demo-assets/cutouts/backpack-olive.png')) ?: time();
+            $heroCandidateSlugs = [
+                'meridian-commuter-leather-backpack',
+                'sabarmati-attache-briefcase',
+                'voyager-55cm-cabin-spinner-pro',
+                'heritage-48-hour-weekender-holdall',
+            ];
+            $existingHeroSlugs = \Illuminate\Support\Facades\Schema::hasTable('products')
+                ? \App\Models\Product::publishedForStorefront()->whereIn('products.slug', $heroCandidateSlugs)->pluck('products.slug')->flip()->all()
+                : [];
+            $heroSlugUrl = static fn (string $s): string => isset($existingHeroSlugs[$s]) ? route('product.show', $s) : route('shop');
+
             $heroPieces = [
                 [
                     'index' => '01',
@@ -51,7 +62,7 @@
                     'spec' => '18oz Waxed Canvas + Saddle Leather Trim',
                     'price' => '₹11,900',
                     'cutout' => "/demo-assets/cutouts/backpack-olive.png?v={$cutoutVer}",
-                    'url' => route('product.show', 'meridian-commuter-leather-backpack'),
+                    'url' => $heroSlugUrl('meridian-commuter-leather-backpack'),
                 ],
                 [
                     'index' => '02',
@@ -63,7 +74,7 @@
                     'spec' => 'Full-Grain Vegetable-Tanned Tuscan Hide',
                     'price' => '₹14,900',
                     'cutout' => "/demo-assets/cutouts/briefcase-cognac.png?v={$cutoutVer}",
-                    'url' => route('product.show', 'sabarmati-attache-briefcase'),
+                    'url' => $heroSlugUrl('sabarmati-attache-briefcase'),
                 ],
                 [
                     'index' => '03',
@@ -75,7 +86,7 @@
                     'spec' => 'Makrolon® Shell + Silent Hinomoto® Spinners',
                     'price' => '₹12,900',
                     'cutout' => "/demo-assets/cutouts/cabin-roller-obsidian.png?v={$cutoutVer}",
-                    'url' => route('product.show', 'voyager-55cm-cabin-spinner-pro'),
+                    'url' => $heroSlugUrl('voyager-55cm-cabin-spinner-pro'),
                 ],
                 [
                     'index' => '04',
@@ -87,7 +98,7 @@
                     'spec' => 'Pebbled Espresso Hide + Cotton Twill Lining',
                     'price' => '₹16,900',
                     'cutout' => "/demo-assets/cutouts/duffel-espresso.png?v={$cutoutVer}",
-                    'url' => route('product.show', 'heritage-48-hour-weekender-holdall'),
+                    'url' => $heroSlugUrl('heritage-48-hour-weekender-holdall'),
                 ],
             ];
         @endphp
@@ -410,9 +421,9 @@
         </div>
 
     {{-- =======================================================================
-         4. HORIZONTAL SCROLLING PRODUCT REELS (Featured / Trending / New)
+         4. HORIZONTAL SCROLLING PRODUCT REELS (Featured / Trending / New / Best Sellers / Grid / Carousel)
          ======================================================================= --}}
-    @elseif(in_array($sec->section_type, ['featured_products', 'trending_products', 'new_arrivals']))
+    @elseif(in_array($sec->section_type, ['featured_products', 'trending_products', 'new_arrivals', 'best_sellers', 'product_carousel', 'product_grid']))
         @php
             $products = $ex['products'] ?? collect();
             $isNew = $sec->section_type === 'new_arrivals';
@@ -655,9 +666,14 @@
                     </div>
 
                     <div class="lg:col-span-5 flex items-center justify-center">
-                        <a href="{{ route('product.show', 'grand-continental-75cm-trunk') }}" data-cursor="VIEW ↗" data-parallax-fg class="transition-transform duration-300 ease-out">
+                        @php
+                            $trunkExists = \Illuminate\Support\Facades\Schema::hasTable('products')
+                                && \App\Models\Product::publishedForStorefront()->where('products.slug', 'grand-continental-75cm-trunk')->exists();
+                        @endphp
+                        <a href="{{ $trunkExists ? route('product.show', 'grand-continental-75cm-trunk') : route('shop') }}" data-cursor="VIEW ↗" data-parallax-fg class="transition-transform duration-300 ease-out">
                             <img src="/demo-assets/cutouts/trunk-continental.png?v={{ $trunkVer }}"
                                  alt="Grand Continental 75cm Trunk"
+                                 loading="lazy"
                                  class="max-h-[330px] sm:max-h-[400px] w-auto object-contain cutout-levitate">
                         </a>
                     </div>
@@ -704,8 +720,18 @@
     {{-- =======================================================================
          8. HORIZONTAL COLLECTOR DISPATCHES REEL
          ======================================================================= --}}
-    @elseif($sec->section_type === 'testimonials')
-        @php $items = $c['items'] ?? []; @endphp
+    @elseif(in_array($sec->section_type, ['testimonials', 'customer_reviews']))
+        @php
+            $items = $c['items'] ?? [];
+            if (empty($items) && !empty($ex['reviews'])) {
+                $items = collect($ex['reviews'])->map(fn ($r) => [
+                    'quote' => $r->comment,
+                    'author' => $r->reviewer_name,
+                    'role' => $r->product?->name ?? 'Verified Client',
+                    'rating' => $r->rating,
+                ])->all();
+            }
+        @endphp
         <div x-data="{
                  scrollNext() { this.$refs.revTrack?.scrollBy({ left: 380, behavior: 'smooth' }); },
                  scrollPrev() { this.$refs.revTrack?.scrollBy({ left: -380, behavior: 'smooth' }); }
@@ -751,7 +777,15 @@
          9. NUMBERED SWISS KINETIC FAQ ACCORDION
          ======================================================================= --}}
     @elseif($sec->section_type === 'faq_accordion')
-        @php $items = $c['items'] ?? []; @endphp
+        @php
+            $items = $c['items'] ?? [];
+            if (empty($items) && !empty($ex['faqs'])) {
+                $items = collect($ex['faqs'])->map(fn ($f) => [
+                    'q' => $f->question,
+                    'a' => $f->answer,
+                ])->all();
+            }
+        @endphp
         <div class="store-container max-w-4xl space-y-10">
             <div class="reveal-up">
                 <p class="font-tech text-[11px] uppercase tracking-[0.28em] text-[#7A5B28] dark:text-[#D8BE8B] mb-2">[ 07 // {{ $c['eyebrow'] ?? 'CONCIERGE CARE' }} ]</p>
@@ -829,7 +863,7 @@
             </div>
         </div>
 
-    @elseif($sec->section_type === 'split_banner')
+    @elseif(in_array($sec->section_type, ['split_banner', 'hero_split', 'image_with_text']))
         <div class="store-container reveal-up">
             <div class="glass-panel-light rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
                 <div class="{{ $variant === 'image_left' ? 'lg:order-2' : '' }} space-y-5">
@@ -841,10 +875,31 @@
                     @endif
                 </div>
                 <div class="{{ $variant === 'image_left' ? 'lg:order-1' : '' }} aspect-[5/4] overflow-hidden rounded-2xl bg-white border border-[#D2D7CD] p-4">
-                    <img src="{{ $demoAssetUrl($c['image_url'] ?? null, '/demo-assets/duffel-espresso.jpg') }}" alt="{{ $c['title'] ?? '' }}" class="w-full h-full object-contain">
+                    <img src="{{ $demoAssetUrl($c['image_url'] ?? null, '/demo-assets/duffel-espresso.jpg') }}" alt="{{ $c['title'] ?? '' }}" loading="lazy" class="w-full h-full object-contain">
                 </div>
             </div>
         </div>
+
+    @elseif($sec->section_type === 'brand_showcase')
+        @php $brands = $ex['brands'] ?? collect(); @endphp
+        @if($brands->isNotEmpty())
+            <div class="store-container space-y-8">
+                <div class="reveal-up">
+                    <p class="font-tech text-[11px] uppercase tracking-[0.28em] text-[#7A5B28] dark:text-[#D8BE8B] mb-2">[ {{ $c['eyebrow'] ?? 'HOUSE & ATELIERS' }} ]</p>
+                    <h2 class="kinetic-display text-3xl sm:text-5xl">{{ $c['title'] ?? 'Trusted Heritage Labels' }}</h2>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    @foreach($brands as $br)
+                        <a href="{{ route('shop', ['brand' => $br->slug]) }}" class="glass-panel-light rounded-2xl p-6 text-center hover:-translate-y-1 transition flex flex-col items-center justify-center gap-2">
+                            @if($br->logoUrl())
+                                <img src="{{ $br->logoUrl() }}" alt="{{ $br->name }}" loading="lazy" class="h-9 object-contain">
+                            @endif
+                            <span class="font-kinetic text-base font-extrabold uppercase tracking-tight">{{ $br->name }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
     @elseif($sec->section_type === 'collection_grid')
         @php $cols = $ex['collections'] ?? collect(); @endphp
@@ -891,7 +946,7 @@
             {!! $c['html'] ?? '' !!}
         </div>
 
-    @elseif($sec->section_type === 'call_to_action')
+    @elseif(in_array($sec->section_type, ['call_to_action', 'promo_banner', 'hero_video']))
         <div class="store-container reveal-up">
             <div class="rounded-3xl bg-[#131E16] text-white p-10 sm:p-16 text-center space-y-5 shadow-2xl">
                 @if(!empty($c['eyebrow']))<div class="font-tech text-xs uppercase tracking-[0.22em] text-[#D8BE8B]">{{ $c['eyebrow'] }}</div>@endif

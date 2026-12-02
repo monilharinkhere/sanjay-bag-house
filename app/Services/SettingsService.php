@@ -74,8 +74,11 @@ class SettingsService
             'social_x' => ['group' => 'social', 'value' => '', 'type' => 'string', 'is_public' => true],
 
             // Footer & Copyright
-            'footer_about' => ['group' => 'branding', 'value' => 'Crafted in small batches from vegetable-tanned full-grain hides and aerospace-grade polycarbonate shells.', 'type' => 'text', 'is_public' => true],
-            'footer_copyright' => ['group' => 'branding', 'value' => '© 2026 Sanjay Bag House. All rights reserved.', 'type' => 'string', 'is_public' => true],
+            'footer_about' => ['group' => 'footer', 'value' => 'Crafted in small batches from vegetable-tanned full-grain hides and aerospace-grade polycarbonate shells.', 'type' => 'text', 'is_public' => true],
+            'footer_copyright' => ['group' => 'footer', 'value' => '© 2026 Sanjay Bag House. All rights reserved.', 'type' => 'string', 'is_public' => true],
+
+            // Dynamic Footer Developer Credit (Admin → Website Settings → Footer Settings → Developer Credit)
+            ...self::developerCreditDefaults(),
 
             // SEO & Analytics
             'seo_default_title' => ['group' => 'seo', 'value' => 'Sanjay Bag House — Handcrafted Luxury Bags, Luggage & Fine Leather Carry', 'type' => 'string', 'is_public' => true],
@@ -197,11 +200,106 @@ class SettingsService
         $this->flush();
     }
 
+    public static function developerCreditDefaults(): array
+    {
+        return [
+            'developer_credit_enabled' => ['group' => 'footer', 'value' => '1', 'type' => 'boolean', 'is_public' => true],
+            'developer_credit_prefix' => ['group' => 'footer', 'value' => 'Designed & Developed by', 'type' => 'string', 'is_public' => true],
+            'developer_credit_name' => ['group' => 'footer', 'value' => 'Sanjay Studio Digital', 'type' => 'string', 'is_public' => true],
+            'developer_credit_url' => ['group' => 'footer', 'value' => '', 'type' => 'string', 'is_public' => true],
+            'developer_credit_open_new_tab' => ['group' => 'footer', 'value' => '1', 'type' => 'boolean', 'is_public' => true],
+            'developer_credit_rel_nofollow' => ['group' => 'footer', 'value' => '0', 'type' => 'boolean', 'is_public' => true],
+            'developer_credit_show_heart' => ['group' => 'footer', 'value' => '0', 'type' => 'boolean', 'is_public' => true],
+            'developer_credit_custom_note' => ['group' => 'footer', 'value' => '', 'type' => 'string', 'is_public' => true],
+            'developer_credit_year' => ['group' => 'footer', 'value' => '', 'type' => 'string', 'is_public' => true],
+            'developer_credit_alignment' => ['group' => 'footer', 'value' => 'split', 'type' => 'string', 'is_public' => true],
+            'developer_credit_text_color' => ['group' => 'footer', 'value' => '', 'type' => 'string', 'is_public' => true],
+            'developer_credit_hover_color' => ['group' => 'footer', 'value' => '', 'type' => 'string', 'is_public' => true],
+            'developer_credit_logo_path' => ['group' => 'footer', 'value' => '', 'type' => 'string', 'is_public' => true],
+            'developer_credit_visibility' => ['group' => 'footer', 'value' => 'all_pages', 'type' => 'string', 'is_public' => true],
+        ];
+    }
+
+    public function resetDeveloperCredit(): void
+    {
+        foreach (self::developerCreditDefaults() as $key => $meta) {
+            $this->set($key, $this->castRaw($meta['value'], $meta['type']), $meta['group'], $meta['type'], $meta['is_public']);
+        }
+        $this->flush();
+    }
+
+    public function developerCreditConfig(?bool $isHomePage = null): array
+    {
+        $all = $this->all();
+        $enabled = (bool) ($all['developer_credit_enabled'] ?? false);
+        $visibility = in_array(($all['developer_credit_visibility'] ?? 'all_pages'), ['all_pages', 'homepage_only'], true)
+            ? $all['developer_credit_visibility']
+            : 'all_pages';
+
+        $onHome = $isHomePage ?? (function_exists('request') && request()?->routeIs('home'));
+
+        $prefix = trim(strip_tags((string) ($all['developer_credit_prefix'] ?? '')));
+        $name = trim(strip_tags((string) ($all['developer_credit_name'] ?? '')));
+        $customNote = trim(strip_tags((string) ($all['developer_credit_custom_note'] ?? '')));
+        $year = trim(strip_tags((string) ($all['developer_credit_year'] ?? '')));
+        $logoPath = trim((string) ($all['developer_credit_logo_path'] ?? ''));
+
+        $rawUrl = trim((string) ($all['developer_credit_url'] ?? ''));
+        $safeUrl = '';
+        if ($rawUrl !== '' && preg_match('/^https?:\/\/[^\s<>"\']+$/i', $rawUrl) && filter_var($rawUrl, FILTER_VALIDATE_URL)) {
+            $safeUrl = $rawUrl;
+        }
+
+        $textColor = trim((string) ($all['developer_credit_text_color'] ?? ''));
+        if (! preg_match('/^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/', $textColor)) {
+            $textColor = '';
+        }
+
+        $hoverColor = trim((string) ($all['developer_credit_hover_color'] ?? ''));
+        if (! preg_match('/^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/', $hoverColor)) {
+            $hoverColor = '';
+        }
+
+        $alignment = in_array(($all['developer_credit_alignment'] ?? 'split'), ['left', 'center', 'right', 'split'], true)
+            ? $all['developer_credit_alignment']
+            : 'split';
+
+        $openNewTab = (bool) ($all['developer_credit_open_new_tab'] ?? true);
+        $nofollow = (bool) ($all['developer_credit_rel_nofollow'] ?? false);
+        $rels = array_filter([
+            $openNewTab ? 'noopener' : null,
+            $openNewTab ? 'noreferrer' : null,
+            $nofollow ? 'nofollow' : null,
+        ]);
+
+        $hasVisibleContent = ($name !== '' || $customNote !== '' || $logoPath !== '');
+        $visibilityAllowed = ($visibility === 'all_pages') || ($visibility === 'homepage_only' && $onHome);
+
+        return [
+            'should_render' => $enabled && $hasVisibleContent && $visibilityAllowed,
+            'enabled' => $enabled,
+            'prefix' => $prefix,
+            'name' => $name,
+            'url' => $safeUrl,
+            'open_new_tab' => $openNewTab,
+            'rel' => implode(' ', $rels),
+            'show_heart' => (bool) ($all['developer_credit_show_heart'] ?? false),
+            'custom_note' => $customNote,
+            'year' => $year,
+            'alignment' => $alignment,
+            'text_color' => $textColor,
+            'hover_color' => $hoverColor,
+            'logo_path' => $logoPath,
+            'visibility' => $visibility,
+        ];
+    }
+
     public function flush(): void
     {
         $this->runtimeCache = null;
         try {
             Cache::forget(self::CACHE_KEY);
+            Cache::forget('storefront.layout.chrome');
         } catch (\Throwable) {
         }
     }

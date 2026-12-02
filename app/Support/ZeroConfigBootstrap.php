@@ -46,6 +46,13 @@ final class ZeroConfigBootstrap
                 @mkdir($dir, 0775, true);
             }
         }
+
+        // Automatically link public/storage -> storage/app/public if symlinks are supported on this host
+        $publicStorage = $basePath.'/public/storage';
+        $targetStorage = $basePath.'/storage/app/public';
+        if (! file_exists($publicStorage) && is_dir($targetStorage) && function_exists('symlink')) {
+            @symlink($targetStorage, $publicStorage);
+        }
     }
 
     /**

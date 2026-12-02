@@ -7,7 +7,16 @@
 
 @section('content')
 @php
-    $existingSpecs = collect($product->specifications ?? [])->map(fn ($v, $k) => ['key' => $k, 'val' => $v])->values()->all();
+    $existingSpecs = collect($product->specifications ?? [])->map(function ($v, $k) {
+        if (is_array($v)) {
+            return [
+                'key' => (string) ($v['label'] ?? $v['key'] ?? $k),
+                'val' => (string) ($v['value'] ?? $v['val'] ?? ''),
+            ];
+        }
+
+        return ['key' => (string) $k, 'val' => (string) $v];
+    })->values()->all();
     if (empty($existingSpecs)) {
         $existingSpecs = [['key' => 'Material', 'val' => 'Full-Grain Leather'], ['key' => 'Hardware', 'val' => 'Solid Brushed Brass']];
     }
@@ -96,6 +105,17 @@
                 <div>
                     <label class="block text-xs font-semibold mb-1">Short Atelier Summary</label>
                     <textarea name="short_description" rows="2" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3.5 py-2 text-sm">{{ old('short_description', $product->short_description) }}</textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Primary Material</label>
+                        <input type="text" name="material" value="{{ old('material', $product->material) }}" placeholder="e.g. Full-Grain Vegetable-Tanned Leather" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3.5 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Dimensions Summary</label>
+                        <input type="text" name="dimensions" value="{{ old('dimensions', $product->dimensions) }}" placeholder="e.g. 55 × 38 × 23 cm · 38L" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3.5 py-2 text-sm">
+                    </div>
                 </div>
 
                 <div>
@@ -279,6 +299,10 @@
                 <div>
                     <label class="block text-xs font-medium mb-1">Scheduled Publish Date</label>
                     <input type="datetime-local" name="published_at" value="{{ old('published_at', $product->published_at?->format('Y-m-d\TH:i')) }}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium mb-1">Display Sort Order</label>
+                    <input type="number" min="0" name="sort_order" value="{{ old('sort_order', $product->sort_order ?? 0) }}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-xs">
                 </div>
                 <div class="space-y-1.5 pt-2 text-xs">
                     <label class="flex items-center gap-2"><input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $product->is_featured))> Featured Product</label>

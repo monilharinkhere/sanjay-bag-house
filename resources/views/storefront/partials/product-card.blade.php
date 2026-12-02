@@ -50,11 +50,13 @@
                 <img src="{{ $cutoutUrl }}"
                      alt="{{ $product->name }}"
                      loading="lazy"
+                     onerror="this.onerror=null;this.src='/images/placeholder-product.svg';"
                      class="w-[85%] h-[85%] object-contain cutout-card-shadow">
             @else
                 <img src="{{ $product->primaryImageUrl() }}"
                      alt="{{ $product->name }}"
                      loading="lazy"
+                     onerror="this.onerror=null;this.src='/images/placeholder-product.svg';"
                      class="w-full h-full object-cover rounded-xl transition-transform duration-700 group-hover:scale-105">
             @endif
         </a>

@@ -1,0 +1,37 @@
+name: CI Quality Gate & Hostinger Deployment Readiness
+
+on:
+  push:
+    branches: ["main", "arena/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    name: PHP 8.4, Laravel 13 Migrations & Automated QA
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, xml, ctype, json, pdo, pdo_mysql, pdo_sqlite, bcmath, gd, fileinfo
+          coverage: none
+
+      - name: Install Composer dependencies (including dev test runner)
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Prepare test environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+
+      - name: Verify precompiled Vite manifest exists
+        run: test -f public/build/manifest.json
+
+      - name: Run Automated Unit & Feature Test Suite
+        run: php artisan test

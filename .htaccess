@@ -1,11 +1,12 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Block direct web access to sensitive files, SQL dumps, and private directories if deployed directly inside public_html
-    RewriteRule ^(\.env|\.git|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|artisan|storage|database|vendor|tests|scripts|bootstrap|config|app|routes|resources)(/|$) - [F,L]
-    RewriteRule \.(sql|sqlite|sqlite3|log|lock)$ - [F,L]
+    # Block direct web access to sensitive configuration, VCS, private storage, and internal application directories
+    RewriteRule ^(\.env(\..*)?|\.git|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml(\.dist)?|vite\.config\.(js|ts)|artisan|database|vendor|tests|scripts|bootstrap|config|app|routes|resources|releases)(/|$) - [F,L]
+    RewriteRule ^storage/(app|framework|logs)(/|$) - [F,L]
+    RewriteRule \.(sql|sqlite|sqlite3|log|lock|env)$ - [F,L]
 
-    # Forward all requests transparently to /public
+    # Forward all requests transparently to /public (supports Hostinger public_html root extraction & GitHub auto-deploy)
     RewriteCond %{REQUEST_URI} !^/public/
     RewriteRule ^(.*)$ public/$1 [L,QSA]
 </IfModule>

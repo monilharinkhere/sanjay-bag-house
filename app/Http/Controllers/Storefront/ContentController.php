@@ -22,9 +22,54 @@ use Illuminate\View\View;
 
 class ContentController extends Controller
 {
-    public function page(string $slug, BuilderService $builder): View
+    public function page(string $slug, BuilderService $builder, SettingsService $settings): View
     {
-        $page = CmsPage::published()->where('slug', $slug)->firstOrFail();
+        $page = CmsPage::published()->where('slug', $slug)->first();
+
+        if (! $page) {
+            $storeName = (string) $settings->get('store_name', 'Sanjay Bag House');
+            $storeEmail = (string) $settings->get('store_email', 'concierge@sanjaybaghouse.com');
+            $standardPages = [
+                'about-us' => [
+                    'title' => 'About '.$storeName,
+                    'excerpt' => 'Architectural carry, travel luggage, and fine leather craftsmanship.',
+                    'content' => "<p>{$storeName} crafts enduring travel luggage, briefcases, backpacks, and everyday carry pieces engineered for modern transit.</p>",
+                ],
+                'privacy-policy' => [
+                    'title' => 'Privacy Policy',
+                    'excerpt' => 'How we protect client personal information and order records.',
+                    'content' => "<p>{$storeName} respects your privacy. Personal details collected during checkout or account registration are used strictly to fulfill orders, provide concierge support, and maintain statutory tax records. Contact {$storeEmail} for data inquiries.</p>",
+                ],
+                'terms-and-conditions' => [
+                    'title' => 'Terms & Conditions',
+                    'excerpt' => 'Terms governing purchases and use of '.$storeName.'.',
+                    'content' => "<p>All orders placed on {$storeName} are subject to availability, quality inspection prior to dispatch, and applicable GST regulations.</p>",
+                ],
+                'shipping-policy' => [
+                    'title' => 'Shipping & Delivery Policy',
+                    'excerpt' => 'Insured doorstep dispatch and transit timelines.',
+                    'content' => "<p>Orders are carefully inspected, packed in protective dust covers, and dispatched via insured courier partners with live tracking updates.</p>",
+                ],
+                'return-and-refund-policy' => [
+                    'title' => 'Returns, Exchanges & Craftsmanship Warranty',
+                    'excerpt' => 'Hassle-free returns and craftsmanship warranty coverage.',
+                    'content' => "<p>Unused pieces in original packaging with tags intact are eligible for return or exchange in accordance with our concierge return window. Contact {$storeEmail} for assistance.</p>",
+                ],
+            ];
+
+            if (! isset($standardPages[$slug])) {
+                abort(404);
+            }
+
+            $page = new CmsPage([
+                'title' => $standardPages[$slug]['title'],
+                'slug' => $slug,
+                'template' => 'default',
+                'excerpt' => $standardPages[$slug]['excerpt'],
+                'content' => $standardPages[$slug]['content'],
+                'status' => 'published',
+            ]);
+        }
 
         $blocks = $page->template === 'builder'
             ? PageSection::where('page_key', 'page:'.$page->slug)
@@ -200,6 +245,7 @@ class ContentController extends Controller
             'User-agent: *',
             'Allow: /',
             'Disallow: /admin',
+            'Disallow: /install',
             'Disallow: /cart',
             'Disallow: /checkout',
             'Disallow: /account',
