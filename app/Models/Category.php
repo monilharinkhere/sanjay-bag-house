@@ -57,6 +57,24 @@ class Category extends Model
             : '/storage/'.ltrim($this->image_path, '/');
     }
 
+    public function cutoutImageUrl(): ?string
+    {
+        if (! $this->image_path) {
+            return null;
+        }
+
+        if (str_starts_with($this->image_path, '/demo-assets/')) {
+            $stem = pathinfo(parse_url($this->image_path, PHP_URL_PATH) ?: $this->image_path, PATHINFO_FILENAME);
+            $cutoutRel = "demo-assets/cutouts/{$stem}.png";
+            $cutoutFull = public_path($cutoutRel);
+            if (is_file($cutoutFull)) {
+                return '/'.$cutoutRel.'?v='.filemtime($cutoutFull);
+            }
+        }
+
+        return $this->imageUrl();
+    }
+
     public function bannerUrl(): ?string
     {
         $p = $this->banner_path ?: $this->image_path;

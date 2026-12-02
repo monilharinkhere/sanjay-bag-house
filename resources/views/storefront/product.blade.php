@@ -101,26 +101,59 @@
     <!-- Primary PDP Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
 
-        <!-- Interactive Cinema Studio Gallery + Hover Magnifier -->
+        <!-- Interactive Kinetic Cutout Stage + Studio Magnifier Gallery -->
+        @php
+            $pdpCutout = $product->cutoutImageUrl();
+            $hasPdpCutout = str_contains($pdpCutout, '/demo-assets/cutouts/');
+            $pdpKineticTitle = strtoupper($product->name);
+        @endphp
         <div class="lg:col-span-7 space-y-4">
             <div class="glass-panel-light rounded-3xl p-3 sm:p-4 relative group">
-                <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-white border border-[#EAEFE7] cursor-zoom-in"
+                <div data-parallax-stage
+                     class="relative aspect-[4/4.6] overflow-hidden rounded-2xl border border-[#D2D7CD] cursor-zoom-in flex items-center justify-center"
+                     :class="(activeImage === 0 && {{ $hasPdpCutout ? 'true' : 'false' }}) ? 'bg-[#111913]' : 'bg-white'"
                      @mouseenter="zoom = true"
                      @mouseleave="zoom = false"
                      @mousemove="const r = $el.getBoundingClientRect(); zoomX = ((event.clientX - r.left)/r.width)*100; zoomY = ((event.clientY - r.top)/r.height)*100;">
-                    <img :src="gallery[activeImage]"
-                         alt="{{ $product->name }}"
-                         :style="zoom ? `transform: scale(1.65); transform-origin: ${zoomX}% ${zoomY}%` : ''"
-                         class="w-full h-full object-cover transition-transform duration-200">
 
-                    <!-- Frosted Glass Zoom Hint Pill -->
-                    <div class="pointer-events-none absolute bottom-4 left-4 px-3.5 py-1.5 rounded-full glass-panel-light text-[10px] uppercase tracking-[0.18em] font-semibold text-[#213224]">
-                        Hover to Inspect Grain
+                    @if($hasPdpCutout)
+                        <template x-if="activeImage === 0">
+                            <div class="w-full h-full relative flex items-center justify-center overflow-hidden">
+                                {{-- Moving Kinetic Typography BEHIND the PDP Cutout Bag --}}
+                                <div data-parallax-bg class="absolute inset-x-0 top-1/2 -translate-y-1/2 z-10 pointer-events-none select-none space-y-2" aria-hidden="true">
+                                    <div class="kinetic-marquee-left">
+                                        <span class="kinetic-display text-6xl sm:text-8xl text-[#F2F1EC]/85 pr-8">{{ $pdpKineticTitle }} • {{ $product->sku }} •</span>
+                                        <span class="kinetic-display text-6xl sm:text-8xl text-[#F2F1EC]/85 pr-8">{{ $pdpKineticTitle }} • {{ $product->sku }} •</span>
+                                    </div>
+                                    <div class="kinetic-marquee-right">
+                                        <span class="kinetic-display text-6xl sm:text-8xl kinetic-stroke-gold pr-8">SANJAY BAG HOUSE • ENGINEERED CARRY •</span>
+                                        <span class="kinetic-display text-6xl sm:text-8xl kinetic-stroke-gold pr-8">SANJAY BAG HOUSE • ENGINEERED CARRY •</span>
+                                    </div>
+                                </div>
+                                <div data-parallax-fg class="relative z-20 w-4/5 h-4/5 flex items-center justify-center transition-transform duration-300 ease-out">
+                                    <img src="{{ $pdpCutout }}"
+                                         alt="{{ $product->name }}"
+                                         :style="zoom ? 'transform: scale(1.16)' : ''"
+                                         class="max-h-full max-w-full object-contain cutout-levitate transition-transform duration-300">
+                                </div>
+                            </div>
+                        </template>
+                    @endif
+
+                    <template x-if="!(activeImage === 0 && {{ $hasPdpCutout ? 'true' : 'false' }})">
+                        <img :src="gallery[activeImage]"
+                             alt="{{ $product->name }}"
+                             :style="zoom ? `transform: scale(1.65); transform-origin: ${zoomX}% ${zoomY}%` : ''"
+                             class="w-full h-full object-cover transition-transform duration-200">
+                    </template>
+
+                    <div class="pointer-events-none absolute bottom-4 left-4 z-30 px-3.5 py-1.5 rounded-full glass-panel-light font-tech text-[10px] uppercase tracking-[0.18em] font-bold text-[#141F17]">
+                        {{ $hasPdpCutout ? '[ KINETIC 3D STAGE — MOVE CURSOR ]' : 'Hover to Inspect Grain' }}
                     </div>
 
                     @if(count($gallery) > 1)
-                        <button type="button" @click.stop="prevImg()" aria-label="Previous Image" class="glass-circle-btn absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 text-sm">←</button>
-                        <button type="button" @click.stop="nextImg()" aria-label="Next Image" class="glass-circle-btn absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 text-sm">→</button>
+                        <button type="button" @click.stop="prevImg()" aria-label="Previous Image" class="glass-circle-btn absolute left-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 text-sm">←</button>
+                        <button type="button" @click.stop="nextImg()" aria-label="Next Image" class="glass-circle-btn absolute right-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 text-sm">→</button>
                     @endif
                 </div>
             </div>

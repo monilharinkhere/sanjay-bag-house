@@ -210,6 +210,25 @@ class Product extends Model
         return $url;
     }
 
+    public function cutoutImageUrl(): string
+    {
+        $p = $this->featured_image;
+        if (! $p && $this->relationLoaded('images') && $this->images->isNotEmpty()) {
+            $p = $this->images->first()->path;
+        }
+
+        if ($p && str_starts_with($p, '/demo-assets/')) {
+            $stem = pathinfo(parse_url($p, PHP_URL_PATH) ?: $p, PATHINFO_FILENAME);
+            $cutoutRel = "demo-assets/cutouts/{$stem}.png";
+            $cutoutFull = public_path($cutoutRel);
+            if (is_file($cutoutFull)) {
+                return '/'.$cutoutRel.'?v='.filemtime($cutoutFull);
+            }
+        }
+
+        return $this->primaryImageUrl();
+    }
+
     public function secondaryImageUrl(): ?string
     {
         if ($this->relationLoaded('images') && $this->images->count() > 1) {

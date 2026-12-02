@@ -30,56 +30,64 @@
 
 <section id="section-{{ $sec->id }}"
          data-section-type="{{ $sec->section_type }}"
-         class="relative overflow-hidden {{ implode(' ', $visClasses) }} {{ in_array($sec->section_type, ['hero_fullscreen', 'hero_video']) ? '' : $padClass }}"
+         class="relative overflow-hidden {{ implode(' ', $visClasses) }} {{ in_array($sec->section_type, ['hero_fullscreen', 'hero_video', 'trust_badges']) ? '' : $padClass }}"
          style="{{ $inlineStyle }}">
 
+    {{-- =======================================================================
+         1. KINETIC TYPOGRAPHY AGENCY HERO STAGE (Korsa / Piccollo / Freitag)
+            Counter-Scrolling Giant Kinetic Text BEHIND Floating 3D Cutout Bags!
+         ======================================================================= --}}
     @if($sec->section_type === 'hero_fullscreen')
         @php
-            $cinemaSlides = [
+            $cutoutVer = @filemtime(public_path('demo-assets/cutouts/backpack-olive.png')) ?: time();
+            $heroPieces = [
                 [
-                    'num' => '01',
-                    'eyebrow' => $c['eyebrow'] ?? 'Ahmedabad Heritage Atelier · Edition 2026',
-                    'title' => $c['title'] ?? 'Crafted for Journeys That Leave a Mark.',
-                    'subtitle' => $c['subtitle'] ?? 'Full-grain vegetable-tanned hides, anodized cabin trunks, and whisper-quiet 360° Hinomoto hardware built for decades of movement.',
-                    'image' => $demoAssetUrl($c['image_url'] ?? null, '/demo-assets/atelier-hero.jpg'),
-                    'cta1_text' => $c['primary_cta_text'] ?? 'Explore Collection',
-                    'cta1_url' => $c['primary_cta_url'] ?? route('shop'),
-                    'cta2_text' => $c['secondary_cta_text'] ?? 'Cabin & Trunks',
-                    'cta2_url' => $c['secondary_cta_url'] ?? route('category.show', 'cabin-luggage'),
-                    'spotlight_label' => 'Continental Trunk Series',
-                    'spotlight_meta' => 'Anodized Corner Armour · 5-Yr Warranty',
-                    'spotlight_thumb' => $demoAssetUrl('/demo-assets/trunk-continental.jpg'),
-                    'spotlight_url' => route('product.show', 'grand-continental-75cm-trunk'),
+                    'index' => '01',
+                    'code' => 'SBH-BP05',
+                    'label' => 'ALPINE RUCKSACK',
+                    'marqueeTop' => 'ALPINE RUCKSACK • WAXED HERITAGE CANVAS •',
+                    'marqueeBottom' => 'ENGINEERED FOR MOVEMENT • SANJAY BAG HOUSE •',
+                    'name' => 'Meridian Commuter Backpack',
+                    'spec' => '18oz Waxed Canvas + Saddle Leather Trim',
+                    'price' => '₹11,900',
+                    'cutout' => "/demo-assets/cutouts/backpack-olive.png?v={$cutoutVer}",
+                    'url' => route('product.show', 'meridian-commuter-leather-backpack'),
                 ],
                 [
-                    'num' => '02',
-                    'eyebrow' => 'Small-Batch Saddlery · Hand-Burnished Patina',
-                    'title' => 'The 48-Hour Grand Tourer Holdalls.',
-                    'subtitle' => 'Cut from single-origin full-grain espresso hides with solid brushed brass hardware and dedicated garment compartments.',
-                    'image' => $demoAssetUrl('/demo-assets/hero-slide-2.jpg'),
-                    'cta1_text' => 'Shop Weekenders',
-                    'cta1_url' => route('category.show', 'weekender-duffels'),
-                    'cta2_text' => 'View All Pieces',
-                    'cta2_url' => route('shop'),
-                    'spotlight_label' => 'Heritage 48-Hour Holdall',
-                    'spotlight_meta' => 'Full-Grain Espresso Hide · ₹16,900',
-                    'spotlight_thumb' => $demoAssetUrl('/demo-assets/duffel-espresso.jpg'),
-                    'spotlight_url' => route('product.show', 'heritage-48-hour-weekender-holdall'),
+                    'index' => '02',
+                    'code' => 'SBH-AT01',
+                    'label' => 'TUSCAN ATTACHÉ',
+                    'marqueeTop' => 'EXECUTIVE ATTACHÉ • FULL-GRAIN COGNAC HIDE •',
+                    'marqueeBottom' => 'HAND-BURNISHED EDGES • SOLID BRASS LOCK •',
+                    'name' => 'Sabarmati Attaché Briefcase',
+                    'spec' => 'Full-Grain Vegetable-Tanned Tuscan Hide',
+                    'price' => '₹14,900',
+                    'cutout' => "/demo-assets/cutouts/briefcase-cognac.png?v={$cutoutVer}",
+                    'url' => route('product.show', 'sabarmati-attache-briefcase'),
                 ],
                 [
-                    'num' => '03',
-                    'eyebrow' => 'Boardroom to Departure Lounge',
-                    'title' => 'Sculpted Executive Attachés & Totes.',
-                    'subtitle' => 'Architectural silhouettes with padded 16-inch laptop vaults, concealed RFID pockets, and complimentary blind monogramming.',
-                    'image' => $demoAssetUrl('/demo-assets/hero-slide-3.jpg'),
-                    'cta1_text' => 'Shop Briefcases',
-                    'cta1_url' => route('category.show', 'executive-briefcases'),
-                    'cta2_text' => 'Everyday Totes',
-                    'cta2_url' => route('category.show', 'architectural-totes'),
-                    'spotlight_label' => 'The Sabarmati Attaché',
-                    'spotlight_meta' => 'Vegetable-Tanned Cognac · ₹14,900',
-                    'spotlight_thumb' => $demoAssetUrl('/demo-assets/briefcase-cognac.jpg'),
-                    'spotlight_url' => route('product.show', 'sabarmati-attache-briefcase'),
+                    'index' => '03',
+                    'code' => 'SBH-CR02',
+                    'label' => 'CABIN SPINNER',
+                    'marqueeTop' => 'SILENT TRANSIT • AEROSPACE POLYCARBONATE •',
+                    'marqueeBottom' => '360° HINOMOTO WHEELS • INTEGRATED TSA LOCK •',
+                    'name' => 'Voyager 55cm Cabin Spinner Pro',
+                    'spec' => 'Makrolon® Shell + Silent Hinomoto® Spinners',
+                    'price' => '₹12,900',
+                    'cutout' => "/demo-assets/cutouts/cabin-roller-obsidian.png?v={$cutoutVer}",
+                    'url' => route('product.show', 'voyager-55cm-cabin-spinner-pro'),
+                ],
+                [
+                    'index' => '04',
+                    'code' => 'SBH-WK03',
+                    'label' => '48H HOLDALL',
+                    'marqueeTop' => 'GRAND TOURER • ESPRESSO NUBUCK & BRASS •',
+                    'marqueeBottom' => 'CABIN-APPROVED VOLUME • BUILT FOR DECADES •',
+                    'name' => 'Heritage 48-Hour Weekender',
+                    'spec' => 'Pebbled Espresso Hide + Cotton Twill Lining',
+                    'price' => '₹16,900',
+                    'cutout' => "/demo-assets/cutouts/duffel-espresso.png?v={$cutoutVer}",
+                    'url' => route('product.show', 'heritage-48-hour-weekender-holdall'),
                 ],
             ];
         @endphp
@@ -87,305 +95,373 @@
         <div x-data="{
                  active: 0,
                  paused: false,
-                 total: {{ count($cinemaSlides) }},
+                 pieces: @js($heroPieces),
                  timer: null,
-                 touchStartX: 0,
                  start() {
-                     this.stop();
                      this.timer = setInterval(() => {
-                         if (!this.paused) this.next();
-                     }, 6500);
+                         if (!this.paused) this.active = (this.active + 1) % this.pieces.length;
+                     }, 5800);
                  },
-                 stop() {
-                     if (this.timer) clearInterval(this.timer);
-                 },
-                 go(idx) {
-                     this.active = (idx + this.total) % this.total;
-                     this.start();
-                 },
-                 next() { this.go(this.active + 1); },
-                 prev() { this.go(this.active - 1); }
+                 select(i) { this.active = i; },
+                 next() { this.active = (this.active + 1) % this.pieces.length; },
+                 prev() { this.active = (this.active - 1 + this.pieces.length) % this.pieces.length; }
              }"
              x-init="start()"
              @mouseenter="paused = true"
              @mouseleave="paused = false"
              @keydown.arrow-right.window="next()"
              @keydown.arrow-left.window="prev()"
-             @touchstart.passive="touchStartX = $event.changedTouches[0].screenX"
-             @touchend.passive="if ($event.changedTouches[0].screenX - touchStartX > 45) prev(); else if (touchStartX - $event.changedTouches[0].screenX > 45) next();"
-             class="relative min-h-[94vh] sm:min-h-screen w-full flex flex-col justify-between bg-[#0B120D] text-white select-none overflow-hidden">
+             data-parallax-stage
+             class="relative min-h-[96svh] md:min-h-screen w-full overflow-hidden bg-[#101812] text-[#F2F1EC] flex flex-col justify-between pt-28 sm:pt-32 pb-7 border-b border-white/15">
 
-            <!-- FULL-BLEED BACKGROUND CINEMA SLIDES WITH KEN BURNS MOTION -->
-            @foreach($cinemaSlides as $idx => $sl)
-                <div x-cloak
-                     x-show="active === {{ $idx }}"
-                     x-transition:enter="transition ease-out duration-1000"
-                     x-transition:enter-start="opacity-0"
-                     x-transition:enter-end="opacity-100"
-                     x-transition:leave="transition ease-in duration-700"
-                     x-transition:leave-start="opacity-100"
-                     x-transition:leave-end="opacity-0"
-                     class="absolute inset-0 z-0 overflow-hidden">
-                    <img src="{{ $sl['image'] }}"
-                         alt="{{ $sl['title'] }}"
-                         :class="active === {{ $idx }} ? 'ken-burns-active' : ''"
-                         class="w-full h-full object-cover object-center">
-                    <!-- Grounded Dark Olive & Obsidian Cinema Vignette (Zero Neon) -->
-                    <div class="absolute inset-0"
-                         style="background:
-                            linear-gradient(96deg, rgba(10, 17, 12, 0.88) 0%, rgba(14, 23, 16, 0.62) 46%, rgba(14, 23, 16, 0.22) 100%),
-                            linear-gradient(180deg, rgba(10, 16, 12, 0.52) 0%, transparent 28%, transparent 68%, rgba(10, 16, 12, 0.86) 100%);"></div>
+            {{-- Grounded Heritage Olive Studio Grid & Vignette (Zero Freaky Neon) --}}
+            <div class="absolute inset-0 pointer-events-none"
+                 style="background-image:
+                    radial-gradient(circle at 54% 46%, rgba(45, 72, 52, 0.50) 0%, rgba(15, 23, 17, 0.96) 68%),
+                    linear-gradient(to right, rgba(255,255,255,0.045) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(255,255,255,0.045) 1px, transparent 1px);
+                    background-size: 100% 100%, 96px 96px, 96px 96px;">
+            </div>
+
+            {{-- Top Swiss Studio Coordinates Bar (z-30) --}}
+            <div class="store-container relative z-30 flex flex-wrap items-center justify-between gap-4 text-[10px] sm:text-[11px] font-tech uppercase tracking-[0.24em] text-white/60">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-[#D8BE8B] animate-pulse"></span>
+                    <span>{{ $c['eyebrow'] ?? 'AHMEDABAD ATELIER // KINETIC EDITION 2026' }}</span>
                 </div>
-            @endforeach
+                <div class="hidden md:flex items-center gap-6">
+                    <span>23.0225° N, 72.5714° E</span>
+                    <span class="text-[#D8BE8B]" x-text="'[ PIECE ' + pieces[active].index + ' / 04 — ' + pieces[active].code + ' ]'"></span>
+                </div>
+            </div>
 
-            <!-- Spacer for Floating Glass Header -->
-            <div class="h-28 sm:h-32 shrink-0"></div>
+            {{-- CENTER STAGE: MOVING OVERSIZED TYPOGRAPHY BEHIND FLOATING CUTOUT BAG --}}
+            <div class="relative flex-1 flex items-center justify-center my-4 md:my-2">
 
-            <!-- CENTER FOREGROUND: CINEMATIC TYPOGRAPHY + FLOATING FROSTED GLASS PANEL -->
-            <div class="relative z-10 store-container my-auto py-8 lg:py-12">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
-
-                    <!-- Left Editorial Narrative -->
-                    <div class="lg:col-span-7 space-y-6">
-                        @foreach($cinemaSlides as $idx => $sl)
-                            <div x-cloak
-                                 x-show="active === {{ $idx }}"
-                                 x-transition:enter="transition ease-out duration-700 delay-150"
-                                 x-transition:enter-start="opacity-0 translate-y-6"
-                                 x-transition:enter-end="opacity-100 translate-y-0"
-                                 class="space-y-5">
-
-                                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-panel-dark text-[11px] uppercase tracking-[0.22em] text-[#E6D2A6] font-semibold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#D8BE8B]"></span>
-                                    <span>{{ $sl['eyebrow'] }}</span>
+                {{-- LAYER 1 (z-10): Giant Counter-Scrolling Kinetic Typography Ribbons BEHIND the Bag --}}
+                <div data-parallax-bg class="absolute inset-x-0 top-1/2 -translate-y-1/2 z-10 pointer-events-none select-none space-y-2 md:space-y-4 transition-transform duration-300 ease-out" aria-hidden="true">
+                    {{-- Ribbon A: Solid Warm Ivory Scrolling Left --}}
+                    <div class="overflow-hidden">
+                        <div class="kinetic-marquee-left items-center">
+                            @for($r = 0; $r < 2; $r++)
+                                <div class="flex items-center gap-8 pr-8">
+                                    <span class="kinetic-display text-[clamp(4.2rem,13vw,13.4rem)] text-[#F2F1EC]/[0.92]" x-text="pieces[active].marqueeTop"></span>
                                 </div>
-
-                                <h1 class="font-editorial text-4xl sm:text-6xl lg:text-7xl font-semibold leading-[1.03] tracking-tight text-white drop-shadow-sm">
-                                    {{ $sl['title'] }}
-                                </h1>
-
-                                <p class="text-sm sm:text-lg text-[#D7E0D8] max-w-xl leading-relaxed font-normal">
-                                    {{ $sl['subtitle'] }}
-                                </p>
-
-                                <div class="flex flex-wrap items-center gap-3.5 pt-2">
-                                    <a href="{{ $sl['cta1_url'] }}"
-                                       class="px-7 py-3.5 rounded-full bg-[#F5F6F2] text-[#141D16] text-xs uppercase tracking-[0.16em] font-bold hover:bg-white hover:-translate-y-0.5 transition shadow-xl">
-                                        {{ $sl['cta1_text'] }} →
-                                    </a>
-                                    <a href="{{ $sl['cta2_url'] }}"
-                                       class="px-6 py-3.5 rounded-full glass-panel-dark text-white text-xs uppercase tracking-[0.16em] font-semibold hover:bg-white/20 hover:-translate-y-0.5 transition">
-                                        {{ $sl['cta2_text'] }}
-                                    </a>
-                                </div>
-                            </div>
-                        @endforeach
-
-                        <!-- Frosted Glass Micro-Spec Strip -->
-                        <div class="pt-4 flex flex-wrap items-center gap-2.5">
-                            <div class="px-3.5 py-2 rounded-2xl glass-panel-dark text-[11px] text-[#E3EAE4] flex items-center gap-2">
-                                <span class="text-[#D8BE8B]">✦</span> Vegetable-Tanned Hide
-                            </div>
-                            <div class="px-3.5 py-2 rounded-2xl glass-panel-dark text-[11px] text-[#E3EAE4] flex items-center gap-2">
-                                <span class="text-[#D8BE8B]">✦</span> 360° Silent Hinomoto Wheels
-                            </div>
-                            <div class="px-3.5 py-2 rounded-2xl glass-panel-dark text-[11px] text-[#E3EAE4] flex items-center gap-2">
-                                <span class="text-[#D8BE8B]">✦</span> Code <strong class="text-white">ATELIER10</strong> · 10% Privilege
-                            </div>
+                            @endfor
                         </div>
                     </div>
 
-                    <!-- Right Floating Smoked-Glass Spotlight Card + Reel Switcher -->
-                    <div class="lg:col-span-5 flex flex-col items-start lg:items-end gap-5">
-                        @foreach($cinemaSlides as $idx => $sl)
-                            <a x-cloak
-                               x-show="active === {{ $idx }}"
-                               x-transition:enter="transition ease-out duration-700 delay-200"
-                               x-transition:enter-start="opacity-0 translate-y-5"
-                               x-transition:enter-end="opacity-100 translate-y-0"
-                               href="{{ $sl['spotlight_url'] }}"
-                               class="w-full sm:w-88 p-3.5 rounded-3xl glass-panel-dark flex items-center gap-4 group hover:bg-white/18 transition">
-                                <div class="w-16 h-20 rounded-2xl bg-white overflow-hidden shrink-0 p-1">
-                                    <img src="{{ $sl['spotlight_thumb'] }}" alt="{{ $sl['spotlight_label'] }}" class="w-full h-full object-cover rounded-xl group-hover:scale-105 transition duration-500">
+                    {{-- Ribbon B: Outlined Warm Brass Stroke Scrolling Right --}}
+                    <div class="overflow-hidden">
+                        <div class="kinetic-marquee-right items-center">
+                            @for($r = 0; $r < 2; $r++)
+                                <div class="flex items-center gap-8 pr-8">
+                                    <span class="kinetic-display text-[clamp(3.8rem,11.5vw,11.8rem)] kinetic-stroke-gold" x-text="pieces[active].marqueeBottom"></span>
                                 </div>
-                                <div class="flex-1 min-w-0">
-                                    <div class="text-[10px] uppercase tracking-[0.2em] text-[#D8BE8B] font-semibold">Featured in Frame</div>
-                                    <div class="font-editorial text-xl font-semibold text-white truncate">{{ $sl['spotlight_label'] }}</div>
-                                    <div class="text-xs text-[#CED8CF] truncate">{{ $sl['spotlight_meta'] }}</div>
-                                </div>
-                                <span class="w-9 h-9 rounded-full bg-white/15 group-hover:bg-white group-hover:text-[#141D16] flex items-center justify-center text-xs transition shrink-0">↗</span>
-                            </a>
-                        @endforeach
-
-                        <!-- Frosted Glass Cinema Reel Controls & Progress Indicators -->
-                        <div class="w-full sm:w-auto p-2.5 rounded-full glass-panel-dark flex items-center justify-between sm:justify-end gap-3">
-                            <button type="button" @click="prev()" aria-label="Previous Slide" class="glass-circle-btn-dark w-9 h-9 text-xs">←</button>
-
-                            <div class="flex items-center gap-2.5 px-1">
-                                @foreach($cinemaSlides as $idx => $sl)
-                                    <button type="button"
-                                            @click="go({{ $idx }})"
-                                            class="group flex items-center gap-2 cursor-pointer py-1">
-                                        <span :class="active === {{ $idx }} ? 'text-white font-bold' : 'text-white/50 hover:text-white/80'"
-                                              class="text-[11px] tracking-widest font-mono transition">{{ $sl['num'] }}</span>
-                                        <span :class="active === {{ $idx }} ? 'w-12 bg-white/25' : 'w-4 bg-white/20'"
-                                              class="h-1 rounded-full overflow-hidden transition-all duration-500 block">
-                                            <span x-show="active === {{ $idx }} && !paused"
-                                                  :key="active"
-                                                  class="block h-full w-full bg-[#E6D2A6] cinema-progress-fill"></span>
-                                        </span>
-                                    </button>
-                                @endforeach
-                            </div>
-
-                            <button type="button" @click="next()" aria-label="Next Slide" class="glass-circle-btn-dark w-9 h-9 text-xs">→</button>
+                            @endfor
                         </div>
+                    </div>
+                </div>
+
+                {{-- LAYER 2 (z-20): Floating 3D Transparent Cutout Photograph IN FRONT of the Moving Text --}}
+                <div class="relative z-20 w-full max-w-[400px] sm:max-w-[480px] lg:max-w-[530px] aspect-[4/4.3] flex items-center justify-center px-4"
+                     data-cursor="EXPLORE ↗">
+                    <div data-parallax-fg class="w-full h-full relative flex items-center justify-center transition-transform duration-300 ease-out">
+                        <div class="absolute bottom-4 w-2/3 h-8 rounded-full bg-black/55 blur-xl pointer-events-none"></div>
+
+                        <template x-for="(piece, idx) in pieces" :key="piece.code">
+                            <a :href="piece.url"
+                               :data-transition-label="piece.label"
+                               x-show="active === idx"
+                               x-transition:enter="transition ease-out duration-600"
+                               x-transition:enter-start="opacity-0 scale-90 translate-y-6"
+                               x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                               x-transition:leave="transition ease-in duration-300 absolute inset-0"
+                               x-transition:leave-start="opacity-100 scale-100"
+                               x-transition:leave-end="opacity-0 scale-95 -translate-y-4"
+                               class="w-full h-full flex items-center justify-center">
+                                <img :src="piece.cutout"
+                                     :alt="piece.name"
+                                     class="max-h-[350px] sm:max-h-[430px] lg:max-h-[485px] w-auto object-contain cutout-levitate">
+                            </a>
+                        </template>
                     </div>
                 </div>
             </div>
 
-            <!-- BOTTOM SMOKED-GLASS KINETIC MARQUEE RIBBON -->
-            <div class="relative z-10 border-t border-white/12 bg-[#0B120D]/60 backdrop-blur-md py-3 overflow-hidden">
-                <div class="marquee-track text-[11px] uppercase tracking-[0.22em] font-medium text-[#D6E0D7]">
-                    @for($m = 0; $m < 2; $m++)
-                        <div class="flex items-center gap-9 px-4">
-                            <span class="flex items-center gap-2.5"><span class="text-[#D8BE8B]">✦</span> Full-Grain Vegetable-Tanned Leather</span>
-                            <span class="flex items-center gap-2.5"><span class="text-[#D8BE8B]">✦</span> Whisper-Quiet 360° Hinomoto Spinners</span>
-                            <span class="flex items-center gap-2.5"><span class="text-[#D8BE8B]">✦</span> Complimentary Blind-Debossed Monogramming</span>
-                            <span class="flex items-center gap-2.5"><span class="text-[#D8BE8B]">✦</span> Insured Express Pan-India Delivery</span>
-                            <span class="flex items-center gap-2.5"><span class="text-[#D8BE8B]">✦</span> 5-Year Craftsmanship &amp; Hardware Warranty</span>
+            {{-- LAYER 3 (z-30): Foreground Creative Agency HUD + 01..04 Switcher --}}
+            <div class="store-container relative z-30 space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+                    <div class="lg:col-span-7 space-y-4">
+                        <h1>
+                            <span class="kinetic-mask">
+                                <span class="kinetic-rise kinetic-display text-3xl sm:text-5xl md:text-[3.35rem] text-[#F2F1EC]">
+                                    CARRY ENGINEERED
+                                </span>
+                            </span>
+                            <span class="kinetic-mask">
+                                <span class="kinetic-rise kinetic-rise-delay-1 kinetic-display text-3xl sm:text-5xl md:text-[3.35rem] text-[#D8BE8B]">
+                                    FOR MODERN MOTION.
+                                </span>
+                            </span>
+                        </h1>
+                        <p class="text-sm sm:text-base text-white/75 max-w-xl leading-relaxed">
+                            {{ $c['subtitle'] ?? 'Full-grain vegetable-tanned hides, silent Hinomoto® cabin shells, and solid brass hardware — crafted in small numbered batches.' }}
+                        </p>
+                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                            <a :href="pieces[active].url"
+                               data-magnetic="0.24"
+                               :data-transition-label="pieces[active].label"
+                               class="inline-flex items-center gap-3 rounded-full bg-[#F2F1EC] text-[#111813] hover:bg-white px-7 py-3.5 text-xs font-bold uppercase tracking-[0.16em] transition shadow-xl">
+                                <span x-text="'Shop ' + pieces[active].label">Shop Piece</span>
+                                <span>↗</span>
+                            </a>
+                            <a href="{{ $c['primary_cta_url'] ?? route('shop') }}"
+                               data-magnetic="0.22"
+                               data-transition-label="ALL COLLECTIONS"
+                               class="inline-flex items-center gap-2.5 rounded-full px-6 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-white border border-white/25 hover:bg-white/12 transition">
+                                <span>{{ $c['primary_cta_text'] ?? 'Full Archive' }}</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    {{-- Crisp Light Defined Spec Card --}}
+                    <div class="lg:col-span-5">
+                        <div class="rounded-2xl bg-[#F8F8F4] text-[#111813] p-5 sm:p-6 border border-[#D2D7CD] shadow-2xl flex items-center justify-between gap-4">
+                            <div class="min-w-0 space-y-1">
+                                <div class="flex items-center gap-2 font-tech text-[10px] uppercase tracking-[0.22em] text-[#7A5B28]">
+                                    <span x-text="'[ ' + pieces[active].code + ' ]'"></span>
+                                    <span>•</span>
+                                    <span>SMALL BATCH</span>
+                                </div>
+                                <h2 class="font-kinetic text-lg sm:text-xl font-extrabold uppercase tracking-tight truncate" x-text="pieces[active].name"></h2>
+                                <p class="text-xs text-[#545E56] truncate" x-text="pieces[active].spec"></p>
+                            </div>
+                            <div class="text-right shrink-0 space-y-2">
+                                <p class="font-kinetic text-xl font-extrabold text-[#111813]" x-text="pieces[active].price"></p>
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <button type="button" @click="prev()" data-magnetic="0.3" class="w-9 h-9 rounded-full border border-[#D2D7CD] bg-white hover:bg-[#141F17] hover:text-white flex items-center justify-center transition cursor-pointer" aria-label="Previous piece">←</button>
+                                    <button type="button" @click="next()" data-magnetic="0.3" class="w-9 h-9 rounded-full border border-[#D2D7CD] bg-white hover:bg-[#141F17] hover:text-white flex items-center justify-center transition cursor-pointer" aria-label="Next piece">→</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Interactive 01..04 Kinetic Switcher Strip --}}
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-white/12">
+                    <template x-for="(piece, idx) in pieces" :key="piece.index">
+                        <button type="button"
+                                @click="select(idx)"
+                                class="text-left px-4 py-3 rounded-xl border transition-all duration-300 cursor-pointer flex items-center justify-between gap-2"
+                                :class="active === idx
+                                    ? 'bg-[#F2F1EC] text-[#111813] border-[#F2F1EC]'
+                                    : 'bg-white/[0.04] text-white/70 border-white/12 hover:bg-white/[0.09] hover:text-white'">
+                            <div class="min-w-0">
+                                <span class="block font-tech text-[10px] tracking-[0.22em] opacity-65" x-text="piece.index + ' // ' + piece.code"></span>
+                                <span class="block font-kinetic text-xs sm:text-sm font-extrabold uppercase tracking-tight truncate" x-text="piece.label"></span>
+                            </div>
+                            <span class="font-tech text-xs" x-text="active === idx ? '●' : '↗'"></span>
+                        </button>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+    {{-- =======================================================================
+         2. VELOCITY-REACTIVE KINETIC RIBBON + SWISS SPECIFICATION GRID
+         ======================================================================= --}}
+    @elseif(in_array($sec->section_type, ['trust_badges', 'service_highlights']))
+        <div class="bg-[#F8F8F4] dark:bg-[#111A14] border-b border-[#D2D7CD] dark:border-[#263429] overflow-hidden">
+            <div class="py-3.5 bg-[#19261C] text-[#F2F1EC] border-b border-white/10 overflow-hidden select-none">
+                <div class="kinetic-marquee-left items-center text-[11px] font-tech uppercase tracking-[0.26em]">
+                    @for($i = 0; $i < 2; $i++)
+                        <div class="flex items-center gap-9 pr-9">
+                            <span class="text-[#D8BE8B]">✦</span>
+                            <span>FULL-GRAIN VEGETABLE-TANNED LEATHER</span>
+                            <span class="text-[#D8BE8B]">✦</span>
+                            <span>SILENT 360° HINOMOTO JAPANESE SPINNERS</span>
+                            <span class="text-[#D8BE8B]">✦</span>
+                            <span>5-YEAR ATELIER CRAFTSMANSHIP WARRANTY</span>
+                            <span class="text-[#D8BE8B]">✦</span>
+                            <span>COMPLIMENTARY INSURED PAN-INDIA DISPATCH</span>
                         </div>
                     @endfor
                 </div>
             </div>
-        </div>
 
-    @elseif($sec->section_type === 'trust_badges')
-        @php
-            $items = $c['items'] ?? [];
-            $icons = ['✦', '◈', '❖', '✧'];
-        @endphp
-        <div class="store-container -mt-8 sm:-mt-10 relative z-20">
-            <div class="glass-panel-light rounded-3xl p-5 sm:p-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-                @foreach($items as $idx => $item)
-                    <div class="reveal-up flex items-start gap-3.5 p-2 rounded-2xl hover:bg-white/60 transition">
-                        <div class="w-10 h-10 shrink-0 rounded-2xl bg-[#213224] text-[#E6D2A6] flex items-center justify-center text-sm font-bold shadow-sm">
-                            {{ $icons[$idx % count($icons)] }}
+            <div class="store-container">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D2D7CD] dark:divide-[#263429]">
+                    @foreach(($c['items'] ?? []) as $idx => $badge)
+                        <div class="py-7 px-4 sm:px-6 first:pl-0 last:pr-0 reveal-up">
+                            <div class="flex items-center justify-between font-tech text-[10px] uppercase tracking-[0.24em] text-[#7A5B28] dark:text-[#D8BE8B] mb-2.5">
+                                <span>[ SPEC 0{{ $idx + 1 }} ]</span>
+                                <span>VERIFIED</span>
+                            </div>
+                            <h3 class="font-kinetic text-base font-extrabold uppercase tracking-tight">{{ $badge['title'] ?? '' }}</h3>
+                            <p class="text-xs theme-muted mt-1.5 leading-relaxed">{{ $badge['desc'] ?? $badge['text'] ?? '' }}</p>
                         </div>
-                        <div class="space-y-0.5">
-                            <h3 class="font-semibold text-sm text-[#141D16] dark:text-white">{{ $item['title'] ?? '' }}</h3>
-                            <p class="text-xs theme-muted leading-relaxed">{{ $item['desc'] ?? '' }}</p>
-                        </div>
-                    </div>
-                @endforeach
+                    @endforeach
+                </div>
             </div>
         </div>
 
+    {{-- =======================================================================
+         3. HORIZONTAL SCROLLING COLLECTIONS REEL (Drag + Wheel + Moving Text!)
+         ======================================================================= --}}
     @elseif($sec->section_type === 'category_showcase')
         @php $cats = $ex['categories'] ?? collect(); @endphp
         <div x-data="{
-                 scrollNext() { this.$refs.catTrack.scrollBy({ left: 340, behavior: 'smooth' }); },
-                 scrollPrev() { this.$refs.catTrack.scrollBy({ left: -340, behavior: 'smooth' }); }
+                 scrollNext() { this.$refs.catTrack?.scrollBy({ left: 400, behavior: 'smooth' }); },
+                 scrollPrev() { this.$refs.catTrack?.scrollBy({ left: -400, behavior: 'smooth' }); }
              }"
-             class="store-container space-y-8">
+             class="store-container space-y-10">
 
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal-up">
-                <div class="space-y-2">
-                    @if(!empty($c['eyebrow']))
-                        <span class="inline-block px-3.5 py-1 rounded-full glass-panel-light text-[10px] uppercase tracking-[0.22em] font-bold text-[#213224]">
-                            {{ $c['eyebrow'] }}
-                        </span>
-                    @endif
-                    <h2 class="font-editorial text-3xl sm:text-5xl font-semibold leading-tight">{{ $c['title'] ?? 'Atelier Departments' }}</h2>
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 reveal-up">
+                <div>
+                    <p class="font-tech text-[11px] uppercase tracking-[0.28em] text-[#7A5B28] dark:text-[#D8BE8B] mb-2">
+                        [ 01 // {{ $c['eyebrow'] ?? 'DEPARTMENTS' }} — DRAG HORIZONTALLY ]
+                    </p>
+                    <h2 class="kinetic-display text-4xl sm:text-6xl lg:text-7xl">
+                        <span>CARRY</span>
+                        <span class="kinetic-stroke-dark kinetic-stroke-fill ml-2">ARCHIVES</span>
+                    </h2>
                 </div>
-
-                <!-- Interactive Frosted Glass Slider Controls -->
                 <div class="flex items-center gap-2.5">
-                    <button type="button" @click="scrollPrev()" aria-label="Scroll Left" class="glass-circle-btn w-11 h-11 text-sm">←</button>
-                    <button type="button" @click="scrollNext()" aria-label="Scroll Right" class="glass-circle-btn w-11 h-11 text-sm">→</button>
-                    <a href="{{ route('shop') }}" class="ml-1 px-4 py-2.5 rounded-full glass-panel-light text-xs font-semibold uppercase tracking-wider text-[#213224] hover:bg-[#213224] hover:text-white transition">
-                        All Departments →
+                    <button type="button" @click="scrollPrev()" data-magnetic="0.28" aria-label="Scroll Left" class="glass-circle-btn w-12 h-12 shadow-sm">←</button>
+                    <button type="button" @click="scrollNext()" data-magnetic="0.28" aria-label="Scroll Right" class="glass-circle-btn w-12 h-12 shadow-sm">→</button>
+                    <a href="{{ route('shop') }}" data-magnetic="0.22" class="hidden sm:inline-flex btn-luxury-outline !py-3 !px-5">
+                        All Departments ↗
                     </a>
                 </div>
             </div>
 
-            <!-- Smooth Horizontal Snap Department Filmstrip Slider -->
-            <div x-ref="catTrack" class="cinema-slider-track gap-5 pb-3 -mx-1 px-1">
-                @forelse($cats as $cat)
-                    <a href="{{ route('category.show', $cat->slug) }}"
-                       class="cinema-slide-item w-[265px] sm:w-[305px] vibrant-card group relative overflow-hidden p-3 flex flex-col justify-between">
-                        <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-white border border-[#EAEFE7] mb-3.5">
-                            @if($cat->image_path)
-                                <img src="{{ $demoAssetUrl($cat->image_path) }}"
-                                     alt="{{ $cat->name }}"
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                            @endif
-                            <span class="glass-circle-btn absolute top-3 right-3 w-9 h-9 text-xs">↗</span>
-                            <div class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-white/85 backdrop-blur-md border border-white text-[10px] font-bold uppercase tracking-[0.16em] text-[#213224]">
-                                Curated Edit
-                            </div>
-                        </div>
+            <div class="space-y-6">
+                <div x-ref="catTrack"
+                     data-horizontal-reel
+                     data-cursor="← DRAG →"
+                     class="kinetic-reel gap-6 pb-2">
+                    @forelse($cats as $idx => $cat)
+                        @php
+                            $catCutout = $cat->cutoutImageUrl();
+                            $catHasCutout = $catCutout && str_contains($catCutout, '/demo-assets/cutouts/');
+                            $catUpper = strtoupper($cat->name);
+                        @endphp
+                        <a href="{{ route('category.show', $cat->slug) }}"
+                           data-transition-label="{{ $catUpper }}"
+                           class="kinetic-reel-item w-[295px] sm:w-[355px] lg:w-[385px] group rounded-3xl bg-white dark:bg-[#151F18] border border-[#D2D7CD] dark:border-[#263429] hover:border-[#141F17] overflow-hidden transition-all duration-400 shadow-sm hover:shadow-xl flex flex-col justify-between">
 
-                        <div class="px-2 pb-1.5 flex items-center justify-between gap-2">
-                            <div>
-                                <h3 class="font-editorial text-2xl font-semibold leading-tight">{{ $cat->name }}</h3>
-                                <span class="text-xs theme-muted group-hover:text-[#213224] transition">Explore Pieces →</span>
+                            <div class="p-5 pb-3 flex items-baseline justify-between border-b border-[#ECEEE8] dark:border-[#223026]">
+                                <span class="kinetic-display text-4xl kinetic-stroke-dark kinetic-stroke-fill">0{{ $idx + 1 }}</span>
+                                <span class="font-tech text-[10px] uppercase tracking-[0.22em] px-3 py-1 rounded-full bg-[#F2F1EC] dark:bg-[#1E2B21] text-[#141F17] dark:text-[#E6EAE2]">
+                                    ARCHIVE 0{{ $idx + 1 }}
+                                </span>
                             </div>
+
+                            {{-- Moving Kinetic Word BEHIND Cutout Bag --}}
+                            <div class="relative h-[265px] sm:h-[290px] bg-gradient-to-b from-[#F5F4EF] to-[#E5E7DF] dark:from-[#162119] dark:to-[#0E1510] overflow-hidden flex items-center justify-center">
+                                <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 z-10 pointer-events-none select-none overflow-hidden" aria-hidden="true">
+                                    <div class="kinetic-marquee-left items-center">
+                                        @for($k = 0; $k < 2; $k++)
+                                            <div class="flex items-center gap-6 pr-6">
+                                                <span class="kinetic-display text-6xl text-[#141F17]/[0.09] dark:text-white/[0.08] group-hover:text-[#141F17]/[0.18] transition-colors">{{ $catUpper }}</span>
+                                                <span class="kinetic-display text-6xl kinetic-stroke-dark">SBH</span>
+                                            </div>
+                                        @endfor
+                                    </div>
+                                </div>
+
+                                @if($catHasCutout)
+                                    <img src="{{ $catCutout }}"
+                                         alt="{{ $cat->name }}"
+                                         loading="lazy"
+                                         class="relative z-20 w-[78%] h-[82%] object-contain cutout-card-shadow">
+                                @elseif($cat->image_path)
+                                    <img src="{{ $demoAssetUrl($cat->image_path) }}"
+                                         alt="{{ $cat->name }}"
+                                         loading="lazy"
+                                         class="relative z-20 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                @endif
+                            </div>
+
+                            <div class="p-5 bg-white dark:bg-[#151F18] border-t border-[#ECEEE8] dark:border-[#223026] flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <h3 class="font-kinetic text-xl font-extrabold uppercase tracking-tight truncate">{{ $cat->name }}</h3>
+                                    <p class="text-xs theme-muted line-clamp-1 mt-0.5">{{ $cat->description ?: 'Explore handcrafted pieces' }}</p>
+                                </div>
+                                <span class="w-10 h-10 rounded-full border border-[#D2D7CD] group-hover:bg-[#141F17] group-hover:border-[#141F17] group-hover:text-white flex items-center justify-center shrink-0 transition">↗</span>
+                            </div>
+                        </a>
+                    @empty
+                        <div class="w-full text-center text-sm theme-muted py-6">Add categories in Admin → Categories to populate this collection reel.</div>
+                    @endforelse
+                </div>
+
+                @if($cats->isNotEmpty())
+                    <div class="flex items-center gap-4">
+                        <span class="font-tech text-[10px] uppercase tracking-[0.24em] theme-muted">01</span>
+                        <div class="flex-1 h-[2px] bg-[#D2D7CD] dark:bg-[#263429] rounded-full overflow-hidden">
+                            <div data-reel-progress class="h-full bg-[#141F17] dark:bg-[#D8BE8B] transition-all duration-150" style="width: 24%;"></div>
                         </div>
-                    </a>
-                @empty
-                    <div class="w-full text-center text-sm theme-muted py-6">Add categories in Admin → Categories to populate this slider.</div>
-                @endforelse
+                        <span class="font-tech text-[10px] uppercase tracking-[0.24em] theme-muted">0{{ $cats->count() }}</span>
+                    </div>
+                @endif
             </div>
         </div>
 
+    {{-- =======================================================================
+         4. HORIZONTAL SCROLLING PRODUCT REELS (Featured / Trending / New)
+         ======================================================================= --}}
     @elseif(in_array($sec->section_type, ['featured_products', 'trending_products', 'new_arrivals']))
-        @php $products = $ex['products'] ?? collect(); @endphp
+        @php
+            $products = $ex['products'] ?? collect();
+            $isNew = $sec->section_type === 'new_arrivals';
+        @endphp
         <div x-data="{
                  viewMode: 'slider',
                  scrollNext() { this.$refs.prodTrack?.scrollBy({ left: 360, behavior: 'smooth' }); },
                  scrollPrev() { this.$refs.prodTrack?.scrollBy({ left: -360, behavior: 'smooth' }); }
              }"
-             class="store-container space-y-8">
+             class="store-container space-y-10">
 
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal-up">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 reveal-up">
                 <div class="space-y-2">
-                    @if(!empty($c['eyebrow']))
-                        <span class="inline-block px-3.5 py-1 rounded-full glass-panel-light text-[10px] uppercase tracking-[0.22em] font-bold text-[#213224]">
-                            {{ $c['eyebrow'] }}
-                        </span>
-                    @endif
-                    <h2 class="font-editorial text-3xl sm:text-5xl font-semibold leading-tight">{{ $c['title'] ?? '' }}</h2>
+                    <p class="font-tech text-[11px] uppercase tracking-[0.28em] text-[#7A5B28] dark:text-[#D8BE8B]">
+                        [ {{ $c['eyebrow'] ?? ($isNew ? 'JUST LANDED' : 'CURATED SIGNATURES') }} ]
+                    </p>
+                    <h2 class="kinetic-display text-4xl sm:text-6xl lg:text-7xl">
+                        <span>{{ $isNew ? 'LATEST' : 'ATELIER' }}</span>
+                        <span class="kinetic-stroke-dark kinetic-stroke-fill ml-2">{{ $isNew ? 'EDITIONS' : 'ICONS' }}</span>
+                    </h2>
                     @if(!empty($c['subtitle']))
-                        <p class="text-sm sm:text-base theme-muted max-w-xl">{{ $c['subtitle'] }}</p>
+                        <p class="text-sm theme-muted max-w-xl">{{ $c['subtitle'] }}</p>
                     @endif
                 </div>
 
-                <!-- Frosted Glass Slider Arrows + View Mode Switcher -->
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="inline-flex items-center p-1 rounded-full glass-panel-light text-[11px] font-semibold">
+                    <div class="inline-flex items-center p-1 rounded-full bg-white dark:bg-[#151F18] border border-[#D2D7CD] dark:border-[#263429] font-tech text-[10px] uppercase tracking-wider font-bold">
                         <button type="button"
                                 @click="viewMode = 'slider'"
-                                :class="viewMode === 'slider' ? 'bg-[#213224] text-white shadow-xs' : 'text-[#556157] hover:text-[#141D16]'"
+                                :class="viewMode === 'slider' ? 'bg-[#141F17] text-white' : 'text-[#545E56]'"
                                 class="px-3.5 py-1.5 rounded-full transition cursor-pointer">
-                            Slider
+                            Reel
                         </button>
                         <button type="button"
                                 @click="viewMode = 'grid'"
-                                :class="viewMode === 'grid' ? 'bg-[#213224] text-white shadow-xs' : 'text-[#556157] hover:text-[#141D16]'"
+                                :class="viewMode === 'grid' ? 'bg-[#141F17] text-white' : 'text-[#545E56]'"
                                 class="px-3.5 py-1.5 rounded-full transition cursor-pointer">
                             Grid
                         </button>
                     </div>
 
                     <div x-show="viewMode === 'slider'" class="inline-flex items-center gap-2">
-                        <button type="button" @click="scrollPrev()" aria-label="Previous Products" class="glass-circle-btn w-10 h-10 text-sm">←</button>
-                        <button type="button" @click="scrollNext()" aria-label="Next Products" class="glass-circle-btn w-10 h-10 text-sm">→</button>
+                        <button type="button" @click="scrollPrev()" data-magnetic="0.28" aria-label="Previous Products" class="glass-circle-btn w-11 h-11">←</button>
+                        <button type="button" @click="scrollNext()" data-magnetic="0.28" aria-label="Next Products" class="glass-circle-btn w-11 h-11">→</button>
                     </div>
 
                     @if(!empty($c['cta_text']))
-                        <a href="{{ $c['cta_url'] ?? route('shop') }}" class="btn-luxury-outline !py-2.5 !px-5 !text-xs">
-                            {{ $c['cta_text'] }} →
+                        <a href="{{ $c['cta_url'] ?? route('shop') }}" data-magnetic="0.22" class="btn-luxury-outline !py-2.5 !px-5">
+                            {{ $c['cta_text'] }} ↗
                         </a>
                     @endif
                 </div>
@@ -396,16 +472,27 @@
                     No published products match this curation yet.
                 </div>
             @else
-                <!-- Interactive Horizontal Cinema Slider Mode -->
-                <div x-show="viewMode === 'slider'" x-ref="prodTrack" class="cinema-slider-track gap-5 sm:gap-6 pb-4 -mx-1 px-1">
-                    @foreach($products as $prod)
-                        <div class="cinema-slide-item w-[275px] sm:w-[318px]">
-                            @include('storefront.partials.product-card', ['product' => $prod])
+                <div x-show="viewMode === 'slider'" class="space-y-6">
+                    <div x-ref="prodTrack"
+                         data-horizontal-reel
+                         data-cursor="← DRAG →"
+                         class="kinetic-reel gap-6 pb-2">
+                        @foreach($products as $prod)
+                            <div class="kinetic-reel-item w-[285px] sm:w-[325px] lg:w-[340px]">
+                                @include('storefront.partials.product-card', ['product' => $prod])
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <span class="font-tech text-[10px] uppercase tracking-[0.24em] theme-muted">DRAG HORIZONTALLY</span>
+                        <div class="flex-1 h-[2px] bg-[#D2D7CD] dark:bg-[#263429] rounded-full overflow-hidden">
+                            <div data-reel-progress class="h-full bg-[#141F17] dark:bg-[#D8BE8B] transition-all duration-150" style="width: 26%;"></div>
                         </div>
-                    @endforeach
+                        <a href="{{ route('shop') }}" class="font-tech text-[10px] uppercase tracking-[0.24em] font-bold hover:underline">FULL CATALOG ↗</a>
+                    </div>
                 </div>
 
-                <!-- Full 4-Column Gallery Grid Mode -->
                 <div x-cloak x-show="viewMode === 'grid'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     @foreach($products as $prod)
                         @include('storefront.partials.product-card', ['product' => $prod])
@@ -414,86 +501,103 @@
             @endif
         </div>
 
+    {{-- =======================================================================
+         5. CREATIVE AGENCY KINETIC BENTO MATRIX
+         ======================================================================= --}}
     @elseif($sec->section_type === 'bento_showcase')
         @php
             $tiles = $c['tiles'] ?? [];
-            $bentoPhotos = [
-                $demoAssetUrl('/demo-assets/hero-slide-2.jpg'),
-                $demoAssetUrl('/demo-assets/cabin-roller-obsidian.jpg'),
-                $demoAssetUrl('/demo-assets/tote-sand.jpg'),
-                $demoAssetUrl('/demo-assets/atelier-hero.jpg'),
-            ];
+            $bentoVer = @filemtime(public_path('demo-assets/cutouts/tote-sand.png')) ?: time();
         @endphp
         <div class="store-container space-y-10">
-            <div class="max-w-2xl space-y-2.5 reveal-up">
-                @if(!empty($c['eyebrow']))
-                    <span class="inline-block px-3.5 py-1 rounded-full glass-panel-light text-[10px] uppercase tracking-[0.22em] font-bold text-[#213224]">
-                        {{ $c['eyebrow'] }}
-                    </span>
-                @endif
-                <h2 class="font-editorial text-3xl sm:text-5xl font-semibold">{{ $c['title'] ?? 'Crafted by Architecture' }}</h2>
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 reveal-up">
+                <div>
+                    <p class="font-tech text-[11px] uppercase tracking-[0.28em] text-[#7A5B28] dark:text-[#D8BE8B] mb-2">[ 03 // {{ $c['eyebrow'] ?? 'MATERIAL ARCHITECTURE' }} ]</p>
+                    <h2 class="kinetic-display text-4xl sm:text-6xl">
+                        <span>CRAFT</span>
+                        <span class="kinetic-stroke-dark kinetic-stroke-fill ml-2">MATRIX</span>
+                    </h2>
+                </div>
+                <span class="font-tech text-xs uppercase tracking-[0.2em] theme-muted">[ SMALL-BATCH PRODUCTION // AHMEDABAD ]</span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
-                @foreach($tiles as $idx => $tile)
-                    @php
-                        $isWide = ($tile['span'] ?? '') === 'wide';
-                        $photo = $bentoPhotos[$idx % count($bentoPhotos)];
-                    @endphp
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                @if(!empty($tiles[0]))
+                    <a href="{{ $tiles[0]['url'] ?? route('shop') }}"
+                       data-cursor="EXPLORE ↗"
+                       class="lg:col-span-7 group relative min-h-[400px] md:min-h-[490px] rounded-3xl overflow-hidden flex flex-col justify-between p-7 md:p-10 text-white border border-[#D2D7CD] shadow-lg reveal-up">
+                        <img src="{{ $demoAssetUrl('/demo-assets/atelier-hero.jpg') }}"
+                             alt="{{ $tiles[0]['title'] ?? '' }}"
+                             class="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0D150F]/92 via-[#111B13]/45 to-black/20"></div>
 
-                    @if($isWide)
-                        <!-- Cinematic Real-Photography + Smoked Glass Wide Bento Card -->
-                        <a href="{{ $tile['url'] ?? route('shop') }}"
-                           class="md:col-span-2 reveal-up group relative overflow-hidden rounded-3xl min-h-[300px] sm:min-h-[340px] p-6 sm:p-8 flex flex-col justify-between text-white shadow-xl">
-                            <img src="{{ $photo }}" alt="{{ $tile['title'] ?? '' }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000">
-                            <div class="absolute inset-0 bg-gradient-to-r from-[#0E1610]/88 via-[#142017]/55 to-transparent"></div>
+                        <div class="relative z-10 flex items-center justify-between">
+                            <span class="font-tech text-[10px] uppercase tracking-[0.24em] px-3.5 py-1.5 rounded-full glass-panel-dark text-[#E6D2A6]">
+                                [ 01 // {{ $tiles[0]['tag'] ?? 'ATELIER' }} ]
+                            </span>
+                            <span class="w-11 h-11 glass-circle-btn-dark">↗</span>
+                        </div>
 
-                            <div class="relative z-10 flex items-center justify-between">
-                                @if(!empty($tile['tag']))
-                                    <span class="px-3.5 py-1 rounded-full glass-panel-dark text-[10px] uppercase tracking-[0.2em] font-bold text-[#E6D2A6]">
-                                        {{ $tile['tag'] }}
-                                    </span>
-                                @else
-                                    <span></span>
-                                @endif
-                                <span class="glass-circle-btn-dark w-10 h-10 text-xs">↗</span>
-                            </div>
+                        <div class="relative z-10 max-w-xl space-y-2.5">
+                            <h3 class="kinetic-display text-3xl md:text-5xl leading-[0.95]">{{ $tiles[0]['title'] ?? '' }}</h3>
+                            <p class="text-sm text-white/80 leading-relaxed">{{ $tiles[0]['subtitle'] ?? '' }}</p>
+                        </div>
+                    </a>
+                @endif
 
-                            <div class="relative z-10 max-w-lg p-5 rounded-2xl glass-panel-dark space-y-1.5">
-                                <h3 class="font-editorial text-2xl sm:text-4xl font-semibold leading-tight">{{ $tile['title'] ?? '' }}</h3>
-                                <p class="text-xs sm:text-sm text-[#D6E0D7]">{{ $tile['subtitle'] ?? '' }}</p>
+                <div class="lg:col-span-5 grid grid-cols-1 gap-6">
+                    @if(!empty($tiles[1]))
+                        <a href="{{ $tiles[1]['url'] ?? route('shop') }}"
+                           data-cursor="VIEW ↗"
+                           class="group relative min-h-[232px] rounded-3xl overflow-hidden bg-[#141F17] text-[#F2F1EC] p-6 sm:p-7 border border-[#263429] flex items-center justify-between gap-4 reveal-up">
+                            <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 z-10 pointer-events-none select-none overflow-hidden opacity-45" aria-hidden="true">
+                                <div class="kinetic-marquee-left">
+                                    <span class="kinetic-display text-6xl kinetic-stroke-gold pr-6">TRANSIT • MODULAR • TRANSIT • MODULAR •</span>
+                                </div>
                             </div>
-                        </a>
-                    @else
-                        <!-- Crisp Frosted Crystal Studio Bento Card -->
-                        <a href="{{ $tile['url'] ?? route('shop') }}"
-                           class="md:col-span-1 vibrant-card reveal-up group relative overflow-hidden p-6 flex flex-col justify-between min-h-[300px]">
-                            <div class="flex items-center justify-between gap-2">
-                                @if(!empty($tile['tag']))
-                                    <span class="px-3 py-1 rounded-full bg-[#EEF2EC] border border-[#D8E2D4] text-[10px] uppercase tracking-[0.18em] font-bold text-[#213224]">
-                                        {{ $tile['tag'] }}
-                                    </span>
-                                @endif
-                                <span class="glass-circle-btn w-9 h-9 text-xs">↗</span>
+                            <div class="relative z-20 max-w-[58%] space-y-2">
+                                <span class="font-tech text-[10px] uppercase tracking-[0.24em] text-[#D8BE8B]">[ 02 // {{ $tiles[1]['tag'] ?? 'TRANSIT' }} ]</span>
+                                <h3 class="font-kinetic text-xl sm:text-2xl font-extrabold uppercase leading-tight">{{ $tiles[1]['title'] ?? '' }}</h3>
+                                <p class="text-xs text-white/70 line-clamp-2">{{ $tiles[1]['subtitle'] ?? '' }}</p>
                             </div>
-
-                            <div class="my-3 h-36 rounded-2xl bg-white border border-[#EAEFE7] overflow-hidden flex items-center justify-center p-2">
-                                <img src="{{ $photo }}" alt="{{ $tile['title'] ?? '' }}" class="h-full w-auto object-contain group-hover:scale-105 transition duration-700">
-                            </div>
-
-                            <div class="space-y-1">
-                                <h3 class="font-editorial text-2xl font-semibold leading-tight">{{ $tile['title'] ?? '' }}</h3>
-                                <p class="text-xs sm:text-sm theme-muted line-clamp-2">{{ $tile['subtitle'] ?? '' }}</p>
-                            </div>
+                            <img src="/demo-assets/cutouts/sling-obsidian.png?v={{ $bentoVer }}"
+                                 alt="Crossbody Sling"
+                                 class="relative z-20 w-34 sm:w-40 h-34 sm:h-40 object-contain cutout-card-shadow shrink-0">
                         </a>
                     @endif
-                @endforeach
+
+                    @if(!empty($tiles[2]))
+                        <a href="{{ $tiles[2]['url'] ?? route('shop') }}"
+                           data-cursor="VIEW ↗"
+                           class="group relative min-h-[232px] rounded-3xl overflow-hidden bg-white dark:bg-[#151F18] p-6 sm:p-7 border border-[#D2D7CD] dark:border-[#263429] hover:border-[#141F17] transition flex items-center justify-between gap-4 reveal-up">
+                            <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 z-10 pointer-events-none select-none overflow-hidden" aria-hidden="true">
+                                <div class="kinetic-marquee-right">
+                                    <span class="kinetic-display text-6xl text-[#141F17]/[0.07] dark:text-white/[0.08] pr-6">SCULPTED • ATELIER • SCULPTED • ATELIER •</span>
+                                </div>
+                            </div>
+                            <div class="relative z-20 max-w-[58%] space-y-2">
+                                <span class="font-tech text-[10px] uppercase tracking-[0.24em] text-[#7A5B28] dark:text-[#D8BE8B]">[ 03 // {{ $tiles[2]['tag'] ?? 'SCULPTED' }} ]</span>
+                                <h3 class="font-kinetic text-xl sm:text-2xl font-extrabold uppercase leading-tight">{{ $tiles[2]['title'] ?? '' }}</h3>
+                                <p class="text-xs theme-muted line-clamp-2">{{ $tiles[2]['subtitle'] ?? '' }}</p>
+                            </div>
+                            <img src="/demo-assets/cutouts/tote-sand.png?v={{ $bentoVer }}"
+                                 alt="Sculpted Tote"
+                                 class="relative z-20 w-34 sm:w-40 h-34 sm:h-40 object-contain cutout-card-shadow shrink-0">
+                        </a>
+                    @endif
+                </div>
             </div>
         </div>
 
+    {{-- =======================================================================
+         6. KINETIC ATELIER DROP + MOVING TEXT BEHIND CONTINENTAL TRUNK
+         ======================================================================= --}}
     @elseif($sec->section_type === 'countdown_offer')
+        @php
+            $trunkVer = @filemtime(public_path('demo-assets/cutouts/trunk-continental.png')) ?: time();
+        @endphp
         <div x-data="{
-                days: '02', hours: '14', mins: '36', secs: '48',
+                days: '04', hours: '14', mins: '36', secs: '48',
                 init() {
                     const target = new Date('{{ $c['ends_at'] ?? now()->addDays(5)->toIso8601String() }}').getTime();
                     const tick = () => {
@@ -508,77 +612,98 @@
                 }
              }"
              class="store-container reveal-up">
-            <div class="relative overflow-hidden rounded-3xl min-h-[340px] p-8 sm:p-12 lg:p-16 text-white shadow-2xl flex items-center">
-                <img src="{{ $demoAssetUrl('/demo-assets/hero-slide-3.jpg') }}" alt="Atelier Vault" class="absolute inset-0 w-full h-full object-cover">
-                <div class="absolute inset-0"
-                     style="background: linear-gradient(105deg, rgba(12, 20, 14, 0.92) 0%, rgba(22, 35, 25, 0.80) 60%, rgba(16, 26, 18, 0.65) 100%);"></div>
-
-                <div class="relative z-10 w-full flex flex-col lg:flex-row items-center justify-between gap-10">
-                    <div class="space-y-3.5 max-w-xl text-center lg:text-left">
-                        @if(!empty($c['eyebrow']))
-                            <span class="inline-block px-3.5 py-1 rounded-full glass-panel-dark text-[#E6D2A6] text-[10px] uppercase tracking-[0.22em] font-bold">
-                                {{ $c['eyebrow'] }}
-                            </span>
-                        @endif
-                        <h2 class="font-editorial text-3xl sm:text-5xl font-semibold leading-tight">{{ $c['title'] ?? '' }}</h2>
-                        <p class="text-sm sm:text-base text-[#D4DED5]">{{ $c['subtitle'] ?? '' }}</p>
+            <div data-parallax-stage class="relative rounded-[2rem] overflow-hidden bg-[#121C15] text-[#F2F1EC] p-8 sm:p-12 lg:p-16 border border-[#263429] shadow-2xl">
+                {{-- Giant Moving Kinetic Typography Behind Continental Trunk --}}
+                <div data-parallax-bg class="absolute inset-x-0 top-1/2 -translate-y-1/2 z-10 pointer-events-none select-none overflow-hidden opacity-55" aria-hidden="true">
+                    <div class="kinetic-marquee-left">
+                        <span class="kinetic-display text-[clamp(4rem,11vw,10rem)] kinetic-stroke-gold pr-8">
+                            PRIVATE ATELIER DROP • PRIVILEGE CODE ATELIER10 • CONTINENTAL TRUNK •
+                        </span>
+                        <span class="kinetic-display text-[clamp(4rem,11vw,10rem)] kinetic-stroke-gold pr-8">
+                            PRIVATE ATELIER DROP • PRIVILEGE CODE ATELIER10 • CONTINENTAL TRUNK •
+                        </span>
                     </div>
+                </div>
 
-                    <!-- Frosted Smoked-Glass Digital Countdown Tiles -->
-                    <div class="flex items-center gap-2.5 sm:gap-3.5">
-                        @foreach(['days' => 'Days', 'hours' => 'Hours', 'mins' => 'Mins', 'secs' => 'Secs'] as $key => $lbl)
-                            <div class="w-16 sm:w-20 py-3.5 rounded-2xl glass-panel-dark text-center">
-                                <div class="font-editorial text-2xl sm:text-3xl font-bold text-white" x-text="{{ $key }}">00</div>
-                                <div class="text-[9px] uppercase tracking-widest text-[#D8BE8B] font-bold mt-0.5">{{ $lbl }}</div>
+                <div class="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    <div class="lg:col-span-7 space-y-5">
+                        <span class="inline-block font-tech text-[11px] uppercase tracking-[0.26em] text-[#D8BE8B]">
+                            [ {{ $c['eyebrow'] ?? 'LIMITED TIME VAULT' }} ]
+                        </span>
+                        <h2 class="kinetic-display text-3xl sm:text-5xl lg:text-6xl leading-[0.95]">{{ $c['title'] ?? '' }}</h2>
+                        <p class="text-sm sm:text-base text-white/75 max-w-xl leading-relaxed">{{ $c['subtitle'] ?? '' }}</p>
+
+                        <div class="grid grid-cols-4 gap-3 max-w-md pt-2">
+                            @foreach(['days' => 'DAYS', 'hours' => 'HRS', 'mins' => 'MIN', 'secs' => 'SEC'] as $key => $lbl)
+                                <div class="rounded-2xl bg-white/[0.07] border border-white/15 p-3.5 text-center backdrop-blur-md">
+                                    <span class="block font-tech text-2xl sm:text-3xl font-bold text-white" x-text="{{ $key }}">00</span>
+                                    <span class="font-tech text-[9px] uppercase tracking-[0.22em] text-[#D8BE8B] mt-1 block">{{ $lbl }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        @if(!empty($c['cta_text']))
+                            <div class="pt-2">
+                                <a href="{{ $c['cta_url'] ?? route('shop') }}"
+                                   data-magnetic="0.24"
+                                   class="inline-flex items-center gap-2.5 rounded-full bg-[#F2F1EC] text-[#111813] hover:bg-white px-7 py-3.5 text-xs font-bold uppercase tracking-[0.16em] transition">
+                                    <span>{{ $c['cta_text'] }}</span>
+                                    <span>↗</span>
+                                </a>
                             </div>
-                        @endforeach
+                        @endif
                     </div>
 
-                    @if(!empty($c['cta_text']))
-                        <a href="{{ $c['cta_url'] ?? route('shop') }}"
-                           class="px-7 py-4 rounded-full bg-[#F5F6F2] text-[#141D16] font-bold text-xs uppercase tracking-[0.15em] shadow-xl hover:bg-white hover:-translate-y-0.5 transition shrink-0">
-                            {{ $c['cta_text'] }} →
+                    <div class="lg:col-span-5 flex items-center justify-center">
+                        <a href="{{ route('product.show', 'grand-continental-75cm-trunk') }}" data-cursor="VIEW ↗" data-parallax-fg class="transition-transform duration-300 ease-out">
+                            <img src="/demo-assets/cutouts/trunk-continental.png?v={{ $trunkVer }}"
+                                 alt="Grand Continental 75cm Trunk"
+                                 class="max-h-[330px] sm:max-h-[400px] w-auto object-contain cutout-levitate">
                         </a>
-                    @endif
+                    </div>
                 </div>
             </div>
         </div>
 
+    {{-- =======================================================================
+         7. CREATIVE STUDIO HERITAGE MANIFESTO
+         ======================================================================= --}}
     @elseif($sec->section_type === 'editorial_story')
         <div class="store-container reveal-up">
-            <div class="glass-panel-light rounded-3xl p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div class="rounded-3xl bg-white dark:bg-[#151F18] border border-[#D2D7CD] dark:border-[#263429] p-6 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center shadow-sm">
                 <div class="lg:col-span-5 relative">
-                    <div class="aspect-[4/4] rounded-2xl overflow-hidden shadow-lg">
+                    <div class="aspect-[4/4] rounded-2xl overflow-hidden border border-[#D2D7CD]">
                         <img src="{{ $demoAssetUrl('/demo-assets/atelier-hero.jpg') }}" alt="Ahmedabad Atelier" class="w-full h-full object-cover hover:scale-105 transition duration-1000">
                     </div>
                     <div class="hidden sm:flex items-center gap-3 absolute -bottom-4 -right-4 px-5 py-3.5 rounded-2xl glass-dock-dark text-white shadow-xl">
-                        <span class="font-editorial text-3xl font-bold text-[#E6D2A6]">38+</span>
-                        <span class="text-[11px] leading-tight text-[#DCE4DD]">Hours of Hand-Stitched<br>Finishing per Trunk</span>
+                        <span class="kinetic-display text-3xl text-[#E6D2A6]">38+</span>
+                        <span class="font-tech text-[10px] uppercase tracking-wider leading-tight text-[#DCE4DD]">Hours of Hand<br>Finishing / Trunk</span>
                     </div>
                 </div>
 
                 <div class="lg:col-span-7 space-y-5">
-                    @if(!empty($c['eyebrow']))
-                        <span class="inline-block px-3.5 py-1 rounded-full bg-[#EEF2EC] border border-[#D8E2D4] text-[10px] uppercase tracking-[0.22em] font-bold text-[#213224]">
-                            {{ $c['eyebrow'] }}
-                        </span>
-                    @endif
-                    <h2 class="font-editorial text-3xl sm:text-5xl font-semibold leading-tight">{{ $c['title'] ?? '' }}</h2>
+                    <span class="font-tech text-[11px] uppercase tracking-[0.28em] text-[#7A5B28] dark:text-[#D8BE8B]">
+                        [ 05 // {{ $c['eyebrow'] ?? 'OUR HERITAGE' }} ]
+                    </span>
+                    <h2 class="kinetic-display text-3xl sm:text-5xl leading-[0.96]">{{ $c['title'] ?? '' }}</h2>
                     <div class="text-sm sm:text-base theme-muted leading-relaxed space-y-4">
                         {!! $c['body'] ?? '' !!}
                     </div>
-                    <div class="pt-2 flex flex-wrap items-center gap-6 border-t border-[#D8DFD4]">
+                    <div class="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#D2D7CD] dark:border-[#263429]">
                         @if(!empty($c['signature']))
-                            <div class="font-editorial italic text-2xl text-[#213224]">{{ $c['signature'] }}</div>
+                            <div class="font-kinetic font-extrabold uppercase tracking-wider text-sm">{{ $c['signature'] }}</div>
                         @endif
-                        <a href="{{ route('shop') }}" class="text-xs uppercase tracking-[0.18em] font-bold text-[#8C6D3F] hover:text-[#213224] transition">
-                            Explore Heritage Pieces →
+                        <a href="{{ route('shop') }}" data-magnetic="0.22" class="btn-luxury-primary">
+                            Explore Heritage Pieces ↗
                         </a>
                     </div>
                 </div>
             </div>
         </div>
 
+    {{-- =======================================================================
+         8. HORIZONTAL COLLECTOR DISPATCHES REEL
+         ======================================================================= --}}
     @elseif($sec->section_type === 'testimonials')
         @php $items = $c['items'] ?? []; @endphp
         <div x-data="{
@@ -587,65 +712,66 @@
              }"
              class="store-container space-y-8">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal-up">
-                <div class="space-y-2">
-                    @if(!empty($c['eyebrow']))
-                        <span class="inline-block px-3.5 py-1 rounded-full glass-panel-light text-[10px] uppercase tracking-[0.22em] font-bold text-[#213224]">
-                            {{ $c['eyebrow'] }}
-                        </span>
-                    @endif
-                    <h2 class="font-editorial text-3xl sm:text-5xl font-semibold">{{ $c['title'] ?? 'Collectors & Patrons' }}</h2>
+                <div>
+                    <p class="font-tech text-[11px] uppercase tracking-[0.28em] text-[#7A5B28] dark:text-[#D8BE8B] mb-2">[ 06 // {{ $c['eyebrow'] ?? 'COLLECTOR VOICES' }} ]</p>
+                    <h2 class="kinetic-display text-4xl sm:text-6xl">
+                        <span>CLIENT</span>
+                        <span class="kinetic-stroke-dark kinetic-stroke-fill ml-2">DISPATCHES</span>
+                    </h2>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" @click="scrollPrev()" aria-label="Previous Review" class="glass-circle-btn w-10 h-10 text-sm">←</button>
-                    <button type="button" @click="scrollNext()" aria-label="Next Review" class="glass-circle-btn w-10 h-10 text-sm">→</button>
+                    <button type="button" @click="scrollPrev()" data-magnetic="0.28" aria-label="Previous Review" class="glass-circle-btn w-11 h-11">←</button>
+                    <button type="button" @click="scrollNext()" data-magnetic="0.28" aria-label="Next Review" class="glass-circle-btn w-11 h-11">→</button>
                 </div>
             </div>
 
-            <div x-ref="revTrack" class="cinema-slider-track gap-6 pb-3 -mx-1 px-1">
-                @foreach($items as $t)
-                    <blockquote class="cinema-slide-item w-[310px] sm:w-[400px] glass-panel-light rounded-3xl p-7 sm:p-8 flex flex-col justify-between space-y-5">
+            <div x-ref="revTrack" data-horizontal-reel data-cursor="← DRAG →" class="kinetic-reel gap-6 pb-3">
+                @foreach($items as $idx => $t)
+                    <blockquote class="kinetic-reel-item w-[315px] sm:w-[410px] rounded-3xl bg-white dark:bg-[#151F18] border border-[#D2D7CD] dark:border-[#263429] p-7 sm:p-8 flex flex-col justify-between space-y-6">
                         <div class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <span class="px-2.5 py-1 rounded-full bg-[#EEF2EC] text-[#8C6D3F] text-xs tracking-widest font-bold">
-                                    {{ str_repeat('★', (int) ($t['rating'] ?? 5)) }}
-                                </span>
-                                <span class="text-[10px] uppercase tracking-widest text-[#213224] font-semibold">Verified Collector</span>
+                            <div class="flex items-center justify-between font-tech text-[11px] text-[#7A5B28] dark:text-[#D8BE8B]">
+                                <span>[ DISPATCH 0{{ $idx + 1 }} ]</span>
+                                <span>{{ str_repeat('★', (int) ($t['rating'] ?? 5)) }}</span>
                             </div>
-                            <p class="font-editorial text-xl sm:text-2xl leading-relaxed">“{{ $t['quote'] ?? '' }}”</p>
+                            <p class="text-base sm:text-lg font-medium leading-relaxed">“{{ $t['quote'] ?? '' }}”</p>
                         </div>
-                        <footer class="pt-4 border-t border-[#DCE3D8] flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-full bg-[#213224] text-[#E6D2A6] flex items-center justify-center font-bold text-xs">
-                                {{ mb_substr($t['author'] ?? 'S', 0, 1) }}
+                        <footer class="pt-4 border-t border-[#ECEEE8] dark:border-[#223026] flex items-center justify-between">
+                            <div>
+                                <div class="font-kinetic text-sm font-extrabold uppercase">{{ $t['author'] ?? '' }}</div>
+                                <div class="font-tech text-[11px] theme-muted">{{ $t['role'] ?? '' }}</div>
                             </div>
-                            <div class="text-xs">
-                                <div class="font-bold">{{ $t['author'] ?? '' }}</div>
-                                <div class="theme-muted">{{ $t['role'] ?? '' }}</div>
-                            </div>
+                            <span class="font-tech text-[10px] uppercase tracking-widest text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full">Verified</span>
                         </footer>
                     </blockquote>
                 @endforeach
             </div>
         </div>
 
+    {{-- =======================================================================
+         9. NUMBERED SWISS KINETIC FAQ ACCORDION
+         ======================================================================= --}}
     @elseif($sec->section_type === 'faq_accordion')
         @php $items = $c['items'] ?? []; @endphp
-        <div class="store-container max-w-4xl space-y-8">
-            <div class="text-center space-y-2 reveal-up">
-                @if(!empty($c['eyebrow']))
-                    <span class="inline-block px-3.5 py-1 rounded-full glass-panel-light text-[10px] uppercase tracking-[0.22em] font-bold text-[#213224]">
-                        {{ $c['eyebrow'] }}
-                    </span>
-                @endif
-                <h2 class="font-editorial text-3xl sm:text-5xl font-semibold">{{ $c['title'] ?? '' }}</h2>
+        <div class="store-container max-w-4xl space-y-10">
+            <div class="reveal-up">
+                <p class="font-tech text-[11px] uppercase tracking-[0.28em] text-[#7A5B28] dark:text-[#D8BE8B] mb-2">[ 07 // {{ $c['eyebrow'] ?? 'CONCIERGE CARE' }} ]</p>
+                <h2 class="kinetic-display text-4xl sm:text-6xl">
+                    <span>ATELIER</span>
+                    <span class="kinetic-stroke-dark kinetic-stroke-fill ml-2">FAQ</span>
+                </h2>
             </div>
-            <div class="space-y-3 reveal-up">
+            <div class="border-t border-[#D2D7CD] dark:border-[#263429] reveal-up">
                 @foreach($items as $idx => $faq)
-                    <div x-data="{ open: {{ $idx === 0 ? 'true' : 'false' }} }" class="glass-panel-light rounded-2xl px-6 py-4.5">
-                        <button type="button" @click="open = !open" class="w-full flex items-center justify-between text-left font-semibold text-sm sm:text-base gap-4 cursor-pointer">
-                            <span>{{ $faq['q'] ?? '' }}</span>
-                            <span class="w-7 h-7 rounded-full bg-[#EEF2EC] text-[#213224] flex items-center justify-center text-sm font-bold shrink-0 transition-transform duration-300" :class="open ? 'rotate-45 bg-[#213224] text-white' : ''">+</span>
+                    <div x-data="{ open: {{ $idx === 0 ? 'true' : 'false' }} }" class="border-b border-[#D2D7CD] dark:border-[#263429]">
+                        <button type="button" @click="open = !open" class="w-full py-6 flex items-center justify-between text-left gap-4 group cursor-pointer">
+                            <div class="flex items-baseline gap-4">
+                                <span class="font-tech text-xs text-[#7A5B28] dark:text-[#D8BE8B]">0{{ $idx + 1 }}</span>
+                                <span class="font-kinetic text-lg sm:text-xl font-bold tracking-tight group-hover:translate-x-1.5 transition-transform">{{ $faq['q'] ?? '' }}</span>
+                            </div>
+                            <span class="w-9 h-9 rounded-full border border-[#D2D7CD] flex items-center justify-center font-tech text-sm shrink-0 transition"
+                                  :class="open ? 'bg-[#141F17] text-white border-[#141F17]' : 'bg-white dark:bg-transparent'">+</span>
                         </button>
-                        <div x-cloak x-show="open" x-transition class="pt-3 text-sm theme-muted leading-relaxed">
+                        <div x-cloak x-show="open" x-transition class="pb-6 pl-8 sm:pl-10 pr-4 text-sm theme-muted leading-relaxed">
                             {{ $faq['a'] ?? '' }}
                         </div>
                     </div>
@@ -653,55 +779,53 @@
             </div>
         </div>
 
+    {{-- =======================================================================
+         10. KINETIC DISPATCH NEWSLETTER SIGNUP
+         ======================================================================= --}}
     @elseif($sec->section_type === 'newsletter_signup')
         <div class="store-container reveal-up">
-            <div class="relative overflow-hidden rounded-3xl p-8 sm:p-14 text-center space-y-6 shadow-2xl text-white"
-                 style="background: radial-gradient(circle at 18% 20%, rgba(84, 115, 89, 0.30) 0%, transparent 48%), linear-gradient(140deg, #131E16 0%, #1F3023 55%, #162319 100%);">
-                @if(!empty($c['eyebrow']))
-                    <span class="inline-block px-3.5 py-1 rounded-full glass-panel-dark text-[10px] uppercase tracking-[0.22em] font-bold text-[#E6D2A6]">
-                        {{ $c['eyebrow'] }}
-                    </span>
-                @endif
-                <h2 class="font-editorial text-3xl sm:text-5xl font-semibold max-w-2xl mx-auto">{{ $c['title'] ?? '' }}</h2>
-                <p class="text-sm sm:text-base text-[#CFD9D0] max-w-xl mx-auto">{{ $c['subtitle'] ?? '' }}</p>
-                <form method="POST" action="{{ route('newsletter.subscribe') }}" class="max-w-lg mx-auto flex flex-col sm:flex-row gap-2.5 p-2 rounded-3xl sm:rounded-full glass-panel-dark">
-                    @csrf
-                    <input type="hidden" name="source" value="homepage_builder">
-                    <input type="email" name="email" required placeholder="Enter your email address"
-                           class="flex-1 bg-transparent px-5 py-3 text-sm text-white placeholder-[#B4C2B6] focus:outline-none">
-                    <button type="submit" class="px-7 py-3 rounded-full bg-[#F5F6F2] text-[#141D16] font-bold text-xs uppercase tracking-[0.14em] hover:bg-white transition cursor-pointer">
-                        {{ $c['button_text'] ?? 'Request Invite' }} →
-                    </button>
-                </form>
+            <div class="rounded-[2rem] bg-[#131E16] text-[#F2F1EC] p-8 sm:p-14 border border-[#263429] shadow-2xl relative overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                    <div class="lg:col-span-7 space-y-3">
+                        <span class="font-tech text-[11px] uppercase tracking-[0.28em] text-[#D8BE8B]">[ 08 // {{ $c['eyebrow'] ?? 'PRIVATE LIST' }} ]</span>
+                        <h2 class="kinetic-display text-3xl sm:text-5xl leading-[0.95]">{{ $c['title'] ?? '' }}</h2>
+                        <p class="text-sm text-white/75 max-w-xl">{{ $c['subtitle'] ?? '' }}</p>
+                    </div>
+                    <div class="lg:col-span-5">
+                        <form method="POST" action="{{ route('newsletter.subscribe') }}" class="flex flex-col sm:flex-row gap-2.5 p-2 rounded-3xl sm:rounded-full bg-white/8 border border-white/18">
+                            @csrf
+                            <input type="hidden" name="source" value="homepage_builder">
+                            <input type="email" name="email" required placeholder="Enter your email address"
+                                   class="flex-1 bg-transparent px-5 py-3 text-sm text-white placeholder-white/55 focus:outline-none">
+                            <button type="submit" data-magnetic="0.22" class="px-7 py-3 rounded-full bg-[#F2F1EC] text-[#111813] font-tech font-bold text-xs uppercase tracking-[0.14em] hover:bg-white transition cursor-pointer">
+                                {{ $c['button_text'] ?? 'Join List' }} ↗
+                            </button>
+                        </form>
+                    </div>
+                </div>
             </div>
         </div>
 
+    {{-- Additional Visual Builder Section Types --}}
     @elseif($sec->section_type === 'hero_slider')
         @php $slides = $c['slides'] ?? []; @endphp
         <div x-data="{ active: 0 }" class="store-container reveal-up">
-            <div class="relative overflow-hidden rounded-3xl min-h-[500px] text-white flex items-center shadow-2xl bg-[#131E16]">
+            <div class="relative overflow-hidden rounded-3xl min-h-[480px] text-white flex items-center shadow-2xl bg-[#131E16]">
                 @foreach($slides as $i => $sl)
                     <div x-show="active === {{ $i }}" x-transition.opacity.duration.500ms class="w-full px-8 sm:px-16 py-20 relative">
                         @if(!empty($sl['image_url']))
                             <img src="{{ $demoAssetUrl($sl['image_url']) }}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-50">
                         @endif
                         <div class="relative max-w-2xl space-y-5 p-8 rounded-3xl glass-panel-dark">
-                            @if(!empty($sl['eyebrow']))<div class="text-xs uppercase tracking-[0.22em] text-[#E6D2A6] font-semibold">{{ $sl['eyebrow'] }}</div>@endif
-                            <h2 class="font-editorial text-4xl sm:text-6xl font-semibold leading-tight">{{ $sl['title'] ?? '' }}</h2>
+                            @if(!empty($sl['eyebrow']))<div class="font-tech text-xs uppercase tracking-[0.22em] text-[#E6D2A6]">{{ $sl['eyebrow'] }}</div>@endif
+                            <h2 class="kinetic-display text-4xl sm:text-6xl">{{ $sl['title'] ?? '' }}</h2>
                             <p class="text-base text-[#DCE4DD]">{{ $sl['subtitle'] ?? '' }}</p>
                             @if(!empty($sl['cta_text']))
-                                <a href="{{ $sl['cta_url'] ?? route('shop') }}" class="inline-block px-7 py-3.5 rounded-full bg-white text-[#141D16] text-xs font-bold uppercase tracking-wider">{{ $sl['cta_text'] }} →</a>
+                                <a href="{{ $sl['cta_url'] ?? route('shop') }}" class="inline-block px-7 py-3.5 rounded-full bg-white text-[#141D16] text-xs font-bold uppercase tracking-wider">{{ $sl['cta_text'] }} ↗</a>
                             @endif
                         </div>
                     </div>
                 @endforeach
-                @if(count($slides) > 1)
-                    <div class="absolute bottom-6 right-8 flex gap-2">
-                        @foreach($slides as $i => $sl)
-                            <button type="button" @click="active = {{ $i }}" :class="active === {{ $i }} ? 'bg-white w-9' : 'bg-white/40 w-2.5'" class="h-2 rounded-full transition-all cursor-pointer"></button>
-                        @endforeach
-                    </div>
-                @endif
             </div>
         </div>
 
@@ -709,47 +833,30 @@
         <div class="store-container reveal-up">
             <div class="glass-panel-light rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
                 <div class="{{ $variant === 'image_left' ? 'lg:order-2' : '' }} space-y-5">
-                    @if(!empty($c['eyebrow']))<div class="text-xs uppercase tracking-[0.22em] font-semibold text-[#8C6D3F]">{{ $c['eyebrow'] }}</div>@endif
-                    <h2 class="font-editorial text-3xl sm:text-5xl font-semibold leading-tight">{{ $c['title'] ?? '' }}</h2>
+                    @if(!empty($c['eyebrow']))<div class="font-tech text-xs uppercase tracking-[0.22em] text-[#7A5B28]">{{ $c['eyebrow'] }}</div>@endif
+                    <h2 class="kinetic-display text-3xl sm:text-5xl">{{ $c['title'] ?? '' }}</h2>
                     <p class="text-base theme-muted leading-relaxed">{{ $c['subtitle'] ?? $c['body'] ?? '' }}</p>
                     @if(!empty($c['cta_text']))
-                        <div class="pt-2">
-                            <a href="{{ $c['cta_url'] ?? route('shop') }}" class="btn-luxury-primary">{{ $c['cta_text'] }} →</a>
-                        </div>
+                        <a href="{{ $c['cta_url'] ?? route('shop') }}" class="btn-luxury-primary">{{ $c['cta_text'] }} ↗</a>
                     @endif
                 </div>
-                <div class="{{ $variant === 'image_left' ? 'lg:order-1' : '' }} aspect-[5/4] overflow-hidden rounded-2xl bg-white border border-[#E4EAE1] p-4">
-                    <img src="{{ $demoAssetUrl($c['image_url'] ?? null, '/demo-assets/duffel-espresso.jpg') }}" alt="{{ $c['title'] ?? '' }}" class="w-full h-full object-contain hover:scale-105 transition duration-700">
+                <div class="{{ $variant === 'image_left' ? 'lg:order-1' : '' }} aspect-[5/4] overflow-hidden rounded-2xl bg-white border border-[#D2D7CD] p-4">
+                    <img src="{{ $demoAssetUrl($c['image_url'] ?? null, '/demo-assets/duffel-espresso.jpg') }}" alt="{{ $c['title'] ?? '' }}" class="w-full h-full object-contain">
                 </div>
-            </div>
-        </div>
-
-    @elseif($sec->section_type === 'hero_video')
-        <div class="relative py-32 px-4 sm:px-6 lg:px-8 text-white text-center overflow-hidden bg-[#111B13]">
-            @if(!empty($c['video_url']))
-                <video src="{{ $c['video_url'] }}" autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover opacity-45"></video>
-            @endif
-            <div class="relative max-w-3xl mx-auto p-8 sm:p-12 rounded-3xl glass-panel-dark space-y-5">
-                @if(!empty($c['eyebrow']))<div class="text-xs uppercase tracking-[0.25em] text-[#E6D2A6] font-semibold">{{ $c['eyebrow'] }}</div>@endif
-                <h2 class="font-editorial text-4xl sm:text-6xl font-semibold">{{ $c['title'] ?? '' }}</h2>
-                <p class="text-base text-[#D6E0D7]">{{ $c['subtitle'] ?? '' }}</p>
-                @if(!empty($c['cta_text']))
-                    <a href="{{ $c['cta_url'] ?? route('shop') }}" class="inline-block px-7 py-3.5 rounded-full bg-white text-[#141D16] text-xs font-bold uppercase tracking-wider">{{ $c['cta_text'] }} →</a>
-                @endif
             </div>
         </div>
 
     @elseif($sec->section_type === 'collection_grid')
         @php $cols = $ex['collections'] ?? collect(); @endphp
         <div class="store-container space-y-8">
-            <h2 class="font-editorial text-3xl sm:text-5xl font-semibold reveal-up">{{ $c['title'] ?? 'Curated Capsules' }}</h2>
+            <h2 class="kinetic-display text-3xl sm:text-5xl reveal-up">{{ $c['title'] ?? 'Curated Capsules' }}</h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 @foreach($cols as $idx => $col)
                     <a href="{{ route('collection.show', $col->slug) }}"
                        class="glass-panel-light rounded-3xl reveal-up p-8 flex flex-col justify-between min-h-56 hover:-translate-y-1.5 transition duration-300">
-                        <span class="inline-block self-start px-3 py-1 rounded-full bg-[#EEF2EC] text-[#213224] text-[10px] font-bold uppercase tracking-widest">Curated Capsule</span>
+                        <span class="font-tech text-[10px] uppercase tracking-widest text-[#7A5B28]">[ CAPSULE 0{{ $idx + 1 }} ]</span>
                         <div class="space-y-1.5">
-                            <h3 class="font-editorial text-2xl sm:text-3xl font-semibold">{{ $col->name }}</h3>
+                            <h3 class="font-kinetic text-2xl font-extrabold uppercase">{{ $col->name }}</h3>
                             <p class="text-xs sm:text-sm theme-muted line-clamp-2">{{ $col->description }}</p>
                         </div>
                     </a>
@@ -763,11 +870,8 @@
         @endphp
         <div class="store-container space-y-8">
             <div class="flex items-end justify-between reveal-up">
-                <div>
-                    <div class="text-xs uppercase tracking-[0.2em] font-semibold text-[#8C6D3F]">{{ $c['eyebrow'] ?? 'Lookbook' }}</div>
-                    <h2 class="font-editorial text-3xl sm:text-4xl font-semibold">{{ $c['title'] ?? '' }}</h2>
-                </div>
-                <span class="px-4 py-1.5 rounded-full glass-panel-light text-xs font-semibold text-[#213224]">{{ $c['handle'] ?? '@sanjaybaghouse' }}</span>
+                <h2 class="kinetic-display text-3xl sm:text-5xl">{{ $c['title'] ?? 'Lookbook' }}</h2>
+                <span class="font-tech text-xs">{{ $c['handle'] ?? '@sanjaybaghouse' }}</span>
             </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
                 @foreach(($c['items'] ?? []) as $idx => $ig)
@@ -789,17 +893,12 @@
 
     @elseif($sec->section_type === 'call_to_action')
         <div class="store-container reveal-up">
-            <div class="relative overflow-hidden rounded-3xl text-white p-10 sm:p-16 text-center space-y-5 shadow-2xl"
-                 style="background: linear-gradient(135deg, #131E16 0%, #243728 100%);">
-                @if(!empty($c['eyebrow']))<div class="text-xs uppercase tracking-[0.22em] text-[#E6D2A6] font-semibold">{{ $c['eyebrow'] }}</div>@endif
-                <h2 class="font-editorial text-3xl sm:text-5xl font-semibold max-w-2xl mx-auto">{{ $c['title'] ?? '' }}</h2>
-                <p class="text-sm sm:text-base text-[#CFD8CF] max-w-xl mx-auto">{{ $c['subtitle'] ?? '' }}</p>
+            <div class="rounded-3xl bg-[#131E16] text-white p-10 sm:p-16 text-center space-y-5 shadow-2xl">
+                @if(!empty($c['eyebrow']))<div class="font-tech text-xs uppercase tracking-[0.22em] text-[#D8BE8B]">{{ $c['eyebrow'] }}</div>@endif
+                <h2 class="kinetic-display text-3xl sm:text-5xl max-w-2xl mx-auto">{{ $c['title'] ?? '' }}</h2>
+                <p class="text-sm sm:text-base text-white/75 max-w-xl mx-auto">{{ $c['subtitle'] ?? '' }}</p>
                 @if(!empty($c['cta_text']))
-                    <div class="pt-2">
-                        <a href="{{ $c['cta_url'] ?? route('shop') }}" class="inline-block px-8 py-4 rounded-full bg-white text-[#141D16] font-bold text-xs uppercase tracking-wider hover:bg-[#F5F6F2] transition">
-                            {{ $c['cta_text'] }} →
-                        </a>
-                    </div>
+                    <a href="{{ $c['cta_url'] ?? route('shop') }}" class="inline-block px-8 py-4 rounded-full bg-[#F2F1EC] text-[#111813] font-bold text-xs uppercase tracking-wider">{{ $c['cta_text'] }} ↗</a>
                 @endif
             </div>
         </div>

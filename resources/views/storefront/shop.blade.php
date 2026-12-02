@@ -7,52 +7,76 @@
 <div x-data="{ mobileFilters: false }">
 
     <!-- =====================================================================
-         FULL-BLEED CINEMATIC COLLECTION HEADER (Under Floating Glass Navbar)
+         KINETIC TYPOGRAPHY AGENCY COLLECTION HEADER (Moving Text Behind Bag!)
          ===================================================================== -->
-    <div class="relative min-h-[420px] sm:min-h-[460px] flex flex-col justify-end overflow-hidden bg-[#0E1610] text-white">
-        <img src="/demo-assets/hero-slide-2.jpg?v={{ @filemtime(public_path('demo-assets/hero-slide-2.jpg')) }}"
-             alt="{{ $title }}"
-             class="absolute inset-0 w-full h-full object-cover ken-burns-active">
-        <div class="absolute inset-0"
-             style="background:
-                linear-gradient(96deg, rgba(10, 17, 12, 0.90) 0%, rgba(16, 26, 18, 0.72) 55%, rgba(16, 26, 18, 0.35) 100%),
-                linear-gradient(180deg, rgba(10, 16, 12, 0.55) 0%, transparent 40%, rgba(10, 16, 12, 0.88) 100%);"></div>
+    @php
+        $headerCutout = $activeCategory?->cutoutImageUrl();
+        if (!$headerCutout || !str_contains($headerCutout, '/demo-assets/cutouts/')) {
+            $headerCutout = '/demo-assets/cutouts/backpack-olive.png?v=' . (@filemtime(public_path('demo-assets/cutouts/backpack-olive.png')) ?: time());
+        }
+        $headerWord = strtoupper($title);
+    @endphp
+    <div data-parallax-stage class="relative min-h-[430px] sm:min-h-[470px] flex flex-col justify-between overflow-hidden bg-[#101812] text-[#F2F1EC] border-b border-white/15">
+        <div class="absolute inset-0 pointer-events-none"
+             style="background-image:
+                radial-gradient(circle at 72% 48%, rgba(45, 72, 52, 0.45) 0%, rgba(15, 23, 17, 0.96) 68%),
+                linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+                background-size: 100% 100%, 96px 96px, 96px 96px;"></div>
 
-        <div class="relative z-10 store-container pt-32 pb-10 sm:pb-12 space-y-6">
-            <nav class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel-dark text-[11px] uppercase tracking-[0.18em] text-[#D7E0D8] font-medium">
-                <a href="{{ route('home') }}" class="hover:text-white transition">Home</a>
+        <!-- Giant Moving Kinetic Text Behind Category Cutout Bag -->
+        <div data-parallax-bg class="absolute inset-x-0 top-1/2 -translate-y-1/2 z-10 pointer-events-none select-none overflow-hidden opacity-45" aria-hidden="true">
+            <div class="kinetic-marquee-left items-center">
+                @for($m = 0; $m < 2; $m++)
+                    <span class="kinetic-display text-[clamp(4.2rem,12vw,11.5rem)] kinetic-stroke-gold pr-8">
+                        {{ $headerWord }} • CARRY ARCHIVE • SANJAY BAG HOUSE •
+                    </span>
+                @endfor
+            </div>
+        </div>
+
+        <!-- Floating Category Cutout on Right (Desktop) -->
+        <div class="hidden lg:flex absolute right-14 top-24 bottom-8 z-20 items-center justify-center pointer-events-none">
+            <div data-parallax-fg>
+                <img src="{{ $headerCutout }}" alt="{{ $title }}" class="max-h-[310px] w-auto object-contain cutout-levitate">
+            </div>
+        </div>
+
+        <div class="relative z-30 store-container pt-32 pb-10 sm:pb-12 space-y-6 mt-auto">
+            <nav class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel-dark font-tech text-[10px] uppercase tracking-[0.22em] text-[#D8BE8B]">
+                <a href="{{ route('home') }}" class="hover:text-white transition">HOME</a>
                 <span>/</span>
                 @if(!empty($activeCategory))
                     @foreach($activeCategory->breadcrumbs() as $bc)
-                        <a href="{{ route('category.show', $bc->slug) }}" class="hover:text-white transition">{{ $bc->name }}</a>
+                        <a href="{{ route('category.show', $bc->slug) }}" class="hover:text-white transition">{{ strtoupper($bc->name) }}</a>
                         @if(!$loop->last)<span>/</span>@endif
                     @endforeach
                 @else
-                    <span class="text-[#E6D2A6] font-semibold">{{ $title }}</span>
+                    <span class="text-white font-bold">{{ $headerWord }}</span>
                 @endif
             </nav>
 
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                <div class="space-y-2 max-w-2xl">
-                    <h1 class="font-editorial text-4xl sm:text-6xl font-semibold tracking-tight leading-none">{{ $title }}</h1>
+                <div class="space-y-2.5 max-w-2xl">
+                    <h1 class="kinetic-display text-4xl sm:text-6xl lg:text-7xl leading-[0.92]">{{ $title }}</h1>
                     @if(!empty($subtitle))
-                        <p class="text-sm sm:text-base text-[#D4DED5] leading-relaxed">{{ $subtitle }}</p>
+                        <p class="text-sm sm:text-base text-white/75 leading-relaxed">{{ $subtitle }}</p>
                     @else
-                        <p class="text-sm sm:text-base text-[#D4DED5] leading-relaxed">Handcrafted small-batch leather goods, executive attachés, and cabin luggage engineered in Ahmedabad.</p>
+                        <p class="text-sm sm:text-base text-white/75 leading-relaxed">Handcrafted small-batch leather goods, executive attachés, and cabin luggage engineered in Ahmedabad.</p>
                     @endif
                 </div>
 
-                <!-- Smoked Glass Sort & Filter Bar -->
+                <!-- Sort & Filter Bar -->
                 <div class="flex flex-wrap items-center gap-3 p-2 rounded-full glass-panel-dark">
-                    <button @click="mobileFilters = !mobileFilters" class="lg:hidden px-4 py-2 rounded-full bg-white text-[#141D16] text-xs uppercase tracking-wider font-bold cursor-pointer">
+                    <button @click="mobileFilters = !mobileFilters" class="lg:hidden px-4 py-2 rounded-full bg-[#F2F1EC] text-[#111813] font-tech text-xs uppercase tracking-wider font-bold cursor-pointer">
                         Filters
                     </button>
                     <form method="GET" class="flex items-center gap-2 pl-3 pr-1">
                         @foreach(request()->except('sort', 'page') as $k => $v)
                             @if(is_scalar($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
                         @endforeach
-                        <label class="text-[11px] uppercase tracking-wider text-[#D4DED5] font-medium">Sort:</label>
-                        <select name="sort" onchange="this.form.submit()" class="rounded-full bg-white/95 text-[#141D16] px-4 py-2 text-xs font-semibold focus:outline-none cursor-pointer">
+                        <label class="font-tech text-[10px] uppercase tracking-wider text-white/70">SORT:</label>
+                        <select name="sort" onchange="this.form.submit()" class="rounded-full bg-[#F2F1EC] text-[#111813] px-4 py-2 font-tech text-xs font-bold focus:outline-none cursor-pointer">
                             @foreach(['featured' => 'Curated Featured', 'newest' => 'Newest Arrivals', 'price_asc' => 'Price: Low to High', 'price_desc' => 'Price: High to Low', 'best_selling' => 'Best Selling', 'rating' => 'Highest Rated'] as $sk => $sl)
                                 <option value="{{ $sk }}" class="text-slate-900" @selected(request('sort', 'featured') === $sk)>{{ $sl }}</option>
                             @endforeach
@@ -61,16 +85,16 @@
                 </div>
             </div>
 
-            <!-- Horizontal Department Quick-Slider Pills -->
+            <!-- Horizontal Department Quick-Reel Pills -->
             @if($categories->isNotEmpty())
-                <div class="cinema-slider-track gap-2 pt-1">
+                <div data-horizontal-reel class="kinetic-reel gap-2 pt-1">
                     <a href="{{ route('shop') }}"
-                       class="cinema-slide-item px-4 py-2 rounded-full text-xs uppercase tracking-wider font-semibold transition {{ empty($activeCategory) && !request('category') ? 'bg-white text-[#141D16]' : 'glass-panel-dark text-white hover:bg-white/20' }}">
+                       class="kinetic-reel-item px-4 py-2 rounded-full font-tech text-[11px] uppercase tracking-wider font-bold transition {{ empty($activeCategory) && !request('category') ? 'bg-[#F2F1EC] text-[#111813]' : 'glass-panel-dark text-white hover:bg-white/20' }}">
                         All Pieces
                     </a>
                     @foreach($categories as $cPill)
                         <a href="{{ route('category.show', $cPill->slug) }}"
-                           class="cinema-slide-item px-4 py-2 rounded-full text-xs uppercase tracking-wider font-semibold transition {{ (!empty($activeCategory) && $activeCategory->id === $cPill->id) || request('category') === $cPill->slug ? 'bg-white text-[#141D16]' : 'glass-panel-dark text-white hover:bg-white/20' }}">
+                           class="kinetic-reel-item px-4 py-2 rounded-full font-tech text-[11px] uppercase tracking-wider font-bold transition {{ (!empty($activeCategory) && $activeCategory->id === $cPill->id) || request('category') === $cPill->slug ? 'bg-[#F2F1EC] text-[#111813]' : 'glass-panel-dark text-white hover:bg-white/20' }}">
                             {{ $cPill->name }}
                         </a>
                     @endforeach
