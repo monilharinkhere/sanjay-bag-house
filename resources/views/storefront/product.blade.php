@@ -71,6 +71,8 @@
         qty: 1,
         variants: @js($variantsJson),
         selectedVariantId: {{ $product->variants->first()?->id ?? 'null' }},
+        nextImg() { this.activeImage = (this.activeImage + 1) % this.gallery.length; },
+        prevImg() { this.activeImage = (this.activeImage - 1 + this.gallery.length) % this.gallery.length; },
         get currentVariant() {
             return this.variants.find(v => v.id === this.selectedVariantId) || null;
         },
@@ -83,25 +85,26 @@
         get canPurchase() {
             return this.currentVariant ? this.currentVariant.in_stock : {{ $product->isInStock() ? 'true' : 'false' }};
         }
-     }" class="store-container py-10 lg:py-16 space-y-20">
+     }" class="store-container py-8 lg:py-14 space-y-20">
 
-    <!-- Breadcrumbs -->
-    <nav class="flex items-center gap-2 text-xs uppercase tracking-widest theme-muted">
-        <a href="{{ route('home') }}" class="hover:underline">Home</a>
+    <!-- Glass Pill Breadcrumb -->
+    <nav class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel-light text-xs uppercase tracking-widest theme-muted">
+        <a href="{{ route('home') }}" class="hover:text-[#141D16] transition">Home</a>
         <span>/</span>
         @if($product->primaryCategory)
-            <a href="{{ route('category.show', $product->primaryCategory->slug) }}" class="hover:underline">{{ $product->primaryCategory->name }}</a>
+            <a href="{{ route('category.show', $product->primaryCategory->slug) }}" class="hover:text-[#141D16] transition">{{ $product->primaryCategory->name }}</a>
             <span>/</span>
         @endif
-        <span class="truncate">{{ $product->name }}</span>
+        <span class="truncate text-[#213224] font-semibold">{{ $product->name }}</span>
     </nav>
 
     <!-- Primary PDP Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-        <!-- Interactive Gallery + Hover Zoom -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+
+        <!-- Interactive Cinema Studio Gallery + Hover Magnifier -->
         <div class="lg:col-span-7 space-y-4">
-            <div class="p-2.5 rounded-2xl bg-white border theme-border shadow-md">
-                <div class="relative aspect-[4/5] overflow-hidden rounded-xl theme-surface-alt cursor-zoom-in"
+            <div class="glass-panel-light rounded-3xl p-3 sm:p-4 relative group">
+                <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-white border border-[#EAEFE7] cursor-zoom-in"
                      @mouseenter="zoom = true"
                      @mouseleave="zoom = false"
                      @mousemove="const r = $el.getBoundingClientRect(); zoomX = ((event.clientX - r.left)/r.width)*100; zoomY = ((event.clientY - r.top)/r.height)*100;">
@@ -109,32 +112,43 @@
                          alt="{{ $product->name }}"
                          :style="zoom ? `transform: scale(1.65); transform-origin: ${zoomX}% ${zoomY}%` : ''"
                          class="w-full h-full object-cover transition-transform duration-200">
+
+                    <!-- Frosted Glass Zoom Hint Pill -->
+                    <div class="pointer-events-none absolute bottom-4 left-4 px-3.5 py-1.5 rounded-full glass-panel-light text-[10px] uppercase tracking-[0.18em] font-semibold text-[#213224]">
+                        Hover to Inspect Grain
+                    </div>
+
+                    @if(count($gallery) > 1)
+                        <button type="button" @click.stop="prevImg()" aria-label="Previous Image" class="glass-circle-btn absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 text-sm">←</button>
+                        <button type="button" @click.stop="nextImg()" aria-label="Next Image" class="glass-circle-btn absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 text-sm">→</button>
+                    @endif
                 </div>
             </div>
 
             @if(count($gallery) > 1)
-                <div class="grid grid-cols-5 gap-3">
+                <div class="cinema-slider-track gap-3 pb-1">
                     <template x-for="(img, idx) in gallery" :key="idx">
                         <button type="button" @click="activeImage = idx"
-                                :class="activeImage === idx ? 'ring-2 ring-[var(--color-primary)]' : 'opacity-70 hover:opacity-100'"
-                                class="aspect-square overflow-hidden rounded-xl border theme-border cursor-pointer">
-                            <img :src="img" class="w-full h-full object-cover">
+                                :class="activeImage === idx ? 'ring-2 ring-[#213224] opacity-100' : 'opacity-65 hover:opacity-100'"
+                                class="cinema-slide-item w-20 h-24 overflow-hidden rounded-2xl bg-white border border-[#D8DFD4] p-1 cursor-pointer transition">
+                            <img :src="img" class="w-full h-full object-cover rounded-xl">
                         </button>
                     </template>
                 </div>
             @endif
         </div>
 
-        <!-- Product Buy Box & Atelier Details -->
-        <div class="lg:col-span-5 vibrant-card p-6 sm:p-8 space-y-6 lg:sticky lg:top-28">
-            <div class="space-y-2 border-b theme-border pb-6">
+        <!-- Frosted Crystal Glass Buy Box & Atelier Details -->
+        <div class="lg:col-span-5 glass-panel-light rounded-3xl p-6 sm:p-8 space-y-6 lg:sticky lg:top-28">
+            <div class="space-y-2.5 border-b border-[#D8DFD4] pb-6">
                 <div class="flex items-center justify-between text-xs uppercase tracking-[0.18em] font-semibold text-[#3B5240]">
-                    <span>{{ $product->brand?->name ?? $product->primaryCategory?->name ?? 'Signature Piece' }}</span>
-                    <span class="font-mono theme-muted">SKU: <span x-text="displaySku"></span></span>
+                    <span class="px-3 py-1 rounded-full bg-[#EEF2EC] text-[#213224] text-[10px] font-bold">{{ $product->brand?->name ?? $product->primaryCategory?->name ?? 'Signature Piece' }}</span>
+                    <span class="font-mono text-[11px] theme-muted">SKU: <span x-text="displaySku"></span></span>
                 </div>
-                <h1 class="font-editorial text-3xl sm:text-4xl font-semibold leading-tight">{{ $product->name }}</h1>
 
-                <div class="flex items-baseline gap-3 pt-2">
+                <h1 class="font-editorial text-3xl sm:text-4xl font-semibold leading-tight pt-1">{{ $product->name }}</h1>
+
+                <div class="flex items-baseline gap-3 pt-1">
                     <span class="text-2xl sm:text-3xl font-bold text-[var(--color-primary)] dark:text-white" x-text="displayPrice"></span>
                     @if($product->isOnSale())
                         <span class="text-sm line-through theme-muted">@money($product->regular_price)</span>
@@ -143,8 +157,9 @@
                 </div>
 
                 @if($product->rating_count > 0)
-                    <div class="text-xs theme-muted pt-1">
-                        <span class="text-[#8C6D3F]">★★★★★</span> {{ number_format((float) $product->rating_avg, 1) }} ({{ $product->rating_count }} verified review{{ $product->rating_count > 1 ? 's' : '' }})
+                    <div class="text-xs theme-muted pt-1 flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-full bg-[#EEF2EC] text-[#8C6D3F] font-bold">★ {{ number_format((float) $product->rating_avg, 1) }}</span>
+                        <span>{{ $product->rating_count }} verified collector review{{ $product->rating_count > 1 ? 's' : '' }}</span>
                     </div>
                 @endif
             </div>
@@ -156,13 +171,13 @@
             <!-- Variant Selector -->
             @if($product->variants->isNotEmpty())
                 <div class="space-y-2.5">
-                    <label class="block text-xs font-bold uppercase tracking-widest">Select Edition / Size</label>
+                    <label class="block text-xs font-bold uppercase tracking-widest">Select Edition / Finish</label>
                     <div class="grid grid-cols-2 gap-2.5">
                         <template x-for="v in variants" :key="v.id">
                             <button type="button"
                                     @click="selectedVariantId = v.id"
-                                    :class="selectedVariantId === v.id ? 'border-[#213224] bg-[#213224] text-[#F7F7F3] shadow-sm' : 'theme-border theme-surface hover:border-[#213224]'"
-                                    class="p-3.5 rounded-xl border text-left text-xs transition cursor-pointer">
+                                    :class="selectedVariantId === v.id ? 'border-[#213224] bg-[#213224] text-[#F7F7F3] shadow-md' : 'border-[#D8DFD4] bg-white/80 hover:border-[#213224]'"
+                                    class="p-3.5 rounded-2xl border text-left text-xs transition cursor-pointer">
                                 <div class="font-semibold" x-text="v.name"></div>
                                 <div class="opacity-80 text-[11px] mt-0.5" x-text="v.formatted_price + (v.in_stock ? '' : ' · Sold Out')"></div>
                             </button>
@@ -171,23 +186,23 @@
                 </div>
             @endif
 
-            <!-- Quantity + Add to Bag + Buy Now -->
+            <!-- Quantity + Add to Bag + Wishlist -->
             <div class="space-y-3 pt-2">
-                <div class="flex gap-3">
-                    <div class="inline-flex items-center border theme-border theme-surface">
+                <div class="flex gap-2.5">
+                    <div class="inline-flex items-center rounded-full border border-[#D8DFD4] bg-white/90">
                         <button type="button" @click="qty = Math.max(1, qty - 1)" class="px-3.5 py-3 text-sm cursor-pointer">−</button>
-                        <span class="px-4 py-3 text-sm font-semibold" x-text="qty"></span>
+                        <span class="px-3.5 py-3 text-sm font-bold" x-text="qty"></span>
                         <button type="button" @click="qty++" class="px-3.5 py-3 text-sm cursor-pointer">+</button>
                     </div>
                     <button type="button"
                             :disabled="!canPurchase"
                             @click="$store.commerce.addToCart({{ $product->id }}, qty, selectedVariantId, true)"
                             class="btn-luxury-primary flex-1 disabled:opacity-40">
-                        <span x-text="canPurchase ? 'Add to Shopping Bag' : 'Currently Out of Stock'"></span>
+                        <span x-text="canPurchase ? 'Add to Shopping Bag' : 'Out of Stock'"></span>
                     </button>
                     <button type="button"
                             @click="$store.commerce.toggleWishlist({{ $product->id }})"
-                            class="px-4 border theme-border theme-surface hover:border-[var(--color-primary)] transition cursor-pointer"
+                            class="glass-circle-btn w-12 h-12 shrink-0 text-base"
                             title="Save to Wishlist">
                         ♡
                     </button>
@@ -197,23 +212,30 @@
                         x-show="canPurchase"
                         @click="const ok = await $store.commerce.addToCart({{ $product->id }}, qty, selectedVariantId, false); if (ok) window.location.href = '{{ route('checkout.index') }}';"
                         class="btn-luxury-outline w-full">
-                    Express Buy Now →
+                    Express Checkout →
                 </button>
             </div>
 
-            <!-- Specifications & Craftsmanship Accordion -->
-            <div x-data="{ tab: 'specs' }" class="pt-6 border-t theme-border space-y-4">
-                <div class="flex gap-6 border-b theme-border text-xs uppercase tracking-widest font-semibold">
-                    <button type="button" @click="tab = 'specs'" :class="tab==='specs' ? 'border-b-2 border-[var(--color-primary)] pb-2.5' : 'theme-muted pb-2.5'" class="cursor-pointer">Specifications</button>
-                    <button type="button" @click="tab = 'story'" :class="tab==='story' ? 'border-b-2 border-[var(--color-primary)] pb-2.5' : 'theme-muted pb-2.5'" class="cursor-pointer">Craftsmanship</button>
-                    <button type="button" @click="tab = 'shipping'" :class="tab==='shipping' ? 'border-b-2 border-[var(--color-primary)] pb-2.5' : 'theme-muted pb-2.5'" class="cursor-pointer">Delivery & Care</button>
+            <!-- Glass Micro-Guarantees -->
+            <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+                <div class="p-2.5 rounded-2xl bg-[#EEF2EC]/80 text-[10px] font-semibold text-[#213224]">✦ Insured Dispatch</div>
+                <div class="p-2.5 rounded-2xl bg-[#EEF2EC]/80 text-[10px] font-semibold text-[#213224]">✦ 5-Yr Warranty</div>
+                <div class="p-2.5 rounded-2xl bg-[#EEF2EC]/80 text-[10px] font-semibold text-[#213224]">✦ Easy Returns</div>
+            </div>
+
+            <!-- Specifications & Craftsmanship Tabs -->
+            <div x-data="{ tab: 'specs' }" class="pt-5 border-t border-[#D8DFD4] space-y-4">
+                <div class="flex gap-2 p-1 rounded-full bg-[#EEF2EC] text-[11px] uppercase tracking-wider font-semibold">
+                    <button type="button" @click="tab = 'specs'" :class="tab==='specs' ? 'bg-white text-[#141D16] shadow-xs' : 'text-[#556157]'" class="flex-1 py-2 rounded-full transition cursor-pointer">Specs</button>
+                    <button type="button" @click="tab = 'story'" :class="tab==='story' ? 'bg-white text-[#141D16] shadow-xs' : 'text-[#556157]'" class="flex-1 py-2 rounded-full transition cursor-pointer">Craft</button>
+                    <button type="button" @click="tab = 'shipping'" :class="tab==='shipping' ? 'bg-white text-[#141D16] shadow-xs' : 'text-[#556157]'" class="flex-1 py-2 rounded-full transition cursor-pointer">Delivery</button>
                 </div>
 
                 <div x-show="tab === 'specs'" class="space-y-2 text-xs">
                     @forelse(($product->specifications ?? []) as $sk => $sv)
-                        <div class="flex justify-between py-1.5 border-b theme-border">
+                        <div class="flex justify-between py-2 border-b border-[#E4EAE1]">
                             <span class="theme-muted">{{ is_array($sv) ? ($sv['label'] ?? $sv['key'] ?? $sk) : $sk }}</span>
-                            <span class="font-medium">{{ is_array($sv) ? ($sv['value'] ?? '') : $sv }}</span>
+                            <span class="font-semibold text-right">{{ is_array($sv) ? ($sv['value'] ?? '') : $sv }}</span>
                         </div>
                     @empty
                         <p class="theme-muted">Precision crafted to house standards.</p>
@@ -227,32 +249,32 @@
                 <div x-cloak x-show="tab === 'shipping'" class="text-xs theme-muted space-y-2 leading-relaxed">
                     <p>• Insured doorstep dispatch across India with live courier tracking.</p>
                     <p>• Complimentary shipping on qualifying orders above @money((float) ($siteSettings['free_shipping_threshold'] ?? 4999)).</p>
-                    <p>• Hassle-free return & exchange support via your Client Account.</p>
+                    <p>• Hassle-free return &amp; exchange support via your Client Account.</p>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Verified Reviews & Client Feedback -->
-    <div class="border-t theme-border pt-16 grid grid-cols-1 lg:grid-cols-12 gap-10">
+    <div class="border-t border-[#D8DFD4] pt-16 grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div class="lg:col-span-5 space-y-4">
-            <div class="text-xs uppercase tracking-[0.2em] theme-accent font-semibold">Client Impressions</div>
+            <div class="text-xs uppercase tracking-[0.2em] text-[#8C6D3F] font-semibold">Client Impressions</div>
             <h2 class="font-editorial text-3xl font-semibold">Share Your Experience</h2>
-            <form method="POST" action="{{ route('product.reviews.store', $product) }}" class="p-6 border theme-border theme-surface space-y-3 text-xs">
+            <form method="POST" action="{{ route('product.reviews.store', $product) }}" class="glass-panel-light rounded-3xl p-6 space-y-3.5 text-xs">
                 @csrf
                 <div class="grid grid-cols-2 gap-3">
-                    <input type="text" name="reviewer_name" value="{{ auth()->user()?->name }}" placeholder="Your Name" required class="border theme-border bg-transparent px-3 py-2.5">
-                    <input type="email" name="reviewer_email" value="{{ auth()->user()?->email }}" placeholder="Email Address" required class="border theme-border bg-transparent px-3 py-2.5">
+                    <input type="text" name="reviewer_name" value="{{ auth()->user()?->name }}" placeholder="Your Name" required class="rounded-xl border border-[#D8DFD4] bg-white/85 px-3.5 py-2.5">
+                    <input type="email" name="reviewer_email" value="{{ auth()->user()?->email }}" placeholder="Email Address" required class="rounded-xl border border-[#D8DFD4] bg-white/85 px-3.5 py-2.5">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
-                    <select name="rating" class="border theme-border bg-transparent px-3 py-2.5">
+                    <select name="rating" class="rounded-xl border border-[#D8DFD4] bg-white/85 px-3.5 py-2.5">
                         @foreach([5 => '5 ★ Exceptional', 4 => '4 ★ Very Good', 3 => '3 ★ Good', 2 => '2 ★ Fair', 1 => '1 ★ Poor'] as $rv => $rl)
                             <option value="{{ $rv }}">{{ $rl }}</option>
                         @endforeach
                     </select>
-                    <input type="text" name="title" placeholder="Review Headline" class="border theme-border bg-transparent px-3 py-2.5">
+                    <input type="text" name="title" placeholder="Review Headline" class="rounded-xl border border-[#D8DFD4] bg-white/85 px-3.5 py-2.5">
                 </div>
-                <textarea name="comment" rows="3" required placeholder="How has this piece performed on your journeys?" class="w-full border theme-border bg-transparent px-3 py-2.5"></textarea>
+                <textarea name="comment" rows="3" required placeholder="How has this piece performed on your journeys?" class="w-full rounded-xl border border-[#D8DFD4] bg-white/85 px-3.5 py-2.5"></textarea>
                 <button type="submit" class="btn-luxury-primary w-full">Submit Review</button>
             </form>
         </div>
@@ -260,36 +282,48 @@
         <div class="lg:col-span-7 space-y-4">
             <h3 class="font-editorial text-2xl font-semibold">Verified Reviews ({{ $product->approvedReviews->count() }})</h3>
             @forelse($product->approvedReviews as $rev)
-                <div class="p-6 border theme-border theme-surface space-y-2">
+                <div class="glass-panel-light rounded-3xl p-6 space-y-2">
                     <div class="flex items-center justify-between text-xs">
-                        <span class="text-amber-500">{{ str_repeat('★', $rev->rating) }}</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#EEF2EC] text-[#8C6D3F] font-bold">{{ str_repeat('★', $rev->rating) }}</span>
                         <span class="theme-muted">{{ $rev->created_at?->format('d M Y') }}</span>
                     </div>
                     @if($rev->title)<div class="font-semibold text-sm">{{ $rev->title }}</div>@endif
                     <p class="text-sm theme-muted leading-relaxed">{{ $rev->comment }}</p>
-                    <div class="text-xs font-medium pt-1">
+                    <div class="text-xs font-semibold pt-1">
                         {{ $rev->reviewer_name }}
-                        @if($rev->is_verified_purchase)<span class="text-emerald-700 ml-2">✓ Verified Buyer</span>@endif
+                        @if($rev->is_verified_purchase)<span class="text-[#213224] ml-2">✓ Verified Buyer</span>@endif
                     </div>
                     @if($rev->admin_reply)
-                        <div class="mt-3 p-3 theme-surface-alt border-l-2 border-[var(--color-accent)] text-xs">
+                        <div class="mt-3 p-3.5 rounded-2xl bg-[#EEF2EC] border-l-2 border-[#213224] text-xs">
                             <strong>Atelier Concierge:</strong> {{ $rev->admin_reply }}
                         </div>
                     @endif
                 </div>
             @empty
-                <div class="p-10 border border-dashed theme-border text-center text-sm theme-muted">Be the first client to review this piece.</div>
+                <div class="p-10 rounded-3xl glass-panel-light text-center text-sm theme-muted">Be the first client to review this piece.</div>
             @endforelse
         </div>
     </div>
 
-    <!-- Related Pieces -->
+    <!-- Interactive Complementary Pieces Horizontal Slider -->
     @if($related->isNotEmpty())
-        <div class="border-t theme-border pt-16 space-y-8">
-            <h2 class="font-editorial text-3xl font-semibold">Complementary Pieces</h2>
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div x-data="{
+                 scrollNext() { this.$refs.relTrack?.scrollBy({ left: 340, behavior: 'smooth' }); },
+                 scrollPrev() { this.$refs.relTrack?.scrollBy({ left: -340, behavior: 'smooth' }); }
+             }"
+             class="border-t border-[#D8DFD4] pt-16 space-y-8">
+            <div class="flex items-end justify-between">
+                <h2 class="font-editorial text-3xl sm:text-4xl font-semibold">Complementary Pieces</h2>
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="scrollPrev()" aria-label="Scroll Left" class="glass-circle-btn w-10 h-10 text-sm">←</button>
+                    <button type="button" @click="scrollNext()" aria-label="Scroll Right" class="glass-circle-btn w-10 h-10 text-sm">→</button>
+                </div>
+            </div>
+            <div x-ref="relTrack" class="cinema-slider-track gap-6 pb-3 -mx-1 px-1">
                 @foreach($related as $rel)
-                    @include('storefront.partials.product-card', ['product' => $rel])
+                    <div class="cinema-slide-item w-[275px] sm:w-[310px]">
+                        @include('storefront.partials.product-card', ['product' => $rel])
+                    </div>
                 @endforeach
             </div>
         </div>
@@ -297,9 +331,9 @@
 
     <!-- Recently Viewed -->
     @if($recentlyViewed->isNotEmpty())
-        <div class="border-t theme-border pt-16 space-y-8">
-            <h2 class="font-editorial text-2xl font-semibold">Recently Viewed</h2>
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="border-t border-[#D8DFD4] pt-16 space-y-8">
+            <h2 class="font-editorial text-2xl sm:text-3xl font-semibold">Recently Viewed</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 @foreach($recentlyViewed as $rv)
                     @include('storefront.partials.product-card', ['product' => $rv])
                 @endforeach
