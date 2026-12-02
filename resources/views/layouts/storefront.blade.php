@@ -107,30 +107,29 @@
 </script>
 @endif
 
-<!-- Dynamic Vibrant Announcement Bar -->
+<!-- Heritage Dark Olive Announcement Bar -->
 @if($promoBar)
-    <div style="background: linear-gradient(90deg, #1E1B4B 0%, #6D28D9 35%, #E11D48 70%, #EA580C 100%); color: #FFFFFF;"
-         class="text-[11px] sm:text-xs tracking-[0.14em] uppercase py-2.5 px-4 text-center font-semibold shadow-sm">
-        <span class="inline-block w-2 h-2 rounded-full bg-amber-300 animate-pulse mr-2 align-middle"></span>
+    <div style="background-color: #1D2B20; color: #F2F4F0;"
+         class="text-[11px] sm:text-xs tracking-[0.14em] uppercase py-2.5 px-4 text-center font-medium border-b border-white/10">
+        <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#C8AD78] mr-2 align-middle"></span>
         <span>{{ $promoBar->title }}</span>
         @if($promoBar->cta_url)
-            <a href="{{ $promoBar->cta_url }}" class="inline-block ml-2.5 px-2.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-xs text-[10px] font-bold transition">{{ $promoBar->cta_text ?: 'Explore →' }}</a>
+            <a href="{{ $promoBar->cta_url }}" class="inline-block ml-2.5 px-2.5 py-0.5 rounded-full bg-[#F2F4F0] text-[#1D2B20] hover:bg-white text-[10px] font-semibold transition">{{ $promoBar->cta_text ?: 'Explore →' }}</a>
         @endif
     </div>
 @elseif(!empty($siteSettings['announcement_enabled']) && !empty($siteSettings['announcement_text']))
-    <div style="background: linear-gradient(90deg, #1E1B4B 0%, #6D28D9 35%, #E11D48 70%, #EA580C 100%);"
-         class="text-white text-[11px] sm:text-xs tracking-[0.14em] uppercase py-2.5 px-4 text-center font-semibold shadow-sm">
+    <div style="background-color: #1D2B20; color: #F2F4F0;"
+         class="text-[11px] sm:text-xs tracking-[0.14em] uppercase py-2.5 px-4 text-center font-medium border-b border-white/10">
         <a href="{{ $siteSettings['announcement_url'] ?: route('shop') }}" class="inline-flex items-center gap-2 hover:opacity-90 transition">
-            <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[#C8AD78]"></span>
             <span>{{ $siteSettings['announcement_text'] }}</span>
-            <span class="hidden sm:inline px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">Shop Edit →</span>
+            <span class="hidden sm:inline px-2.5 py-0.5 rounded-full bg-[#F2F4F0] text-[#1D2B20] text-[10px] font-semibold">Shop Edit →</span>
         </a>
     </div>
 @endif
 
-<!-- Luxury Prismatic Frosted Header -->
+<!-- Light Frosted Luxury Header -->
 <header class="{{ ($activeTheme['tokens']['sticky_header'] ?? true) ? 'sticky top-0 z-40' : 'relative z-40' }} glass-header border-b theme-border">
-    <div class="h-[2px] w-full bg-gradient-to-r from-indigo-600 via-fuchsia-500 to-orange-500 opacity-85"></div>
     <div class="store-container h-20 flex items-center justify-between gap-6">
         <!-- Left: Mobile Menu + Desktop Navigation -->
         <div class="flex items-center gap-6">
@@ -138,15 +137,15 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 7h16M4 12h16M4 17h11"/></svg>
             </button>
 
-            <nav class="hidden lg:flex items-center gap-7 text-xs uppercase tracking-[0.15em] font-bold">
+            <nav class="hidden lg:flex items-center gap-7 text-xs uppercase tracking-[0.15em] font-semibold">
                 @if($headerMenu && $headerMenu->rootItems->isNotEmpty())
                     @foreach($headerMenu->rootItems as $item)
                         <div x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" class="relative py-6">
                             <a href="{{ $item->url }}" @if($item->open_in_new_tab) target="_blank" @endif
-                               class="nav-link-vibrant inline-flex items-center gap-1.5 hover:text-[var(--color-accent)] transition">
+                               class="nav-link-vibrant inline-flex items-center gap-1.5 hover:text-[var(--color-primary)] transition">
                                 <span>{{ $item->label }}</span>
                                 @if($item->badge_text)
-                                    <span class="px-2 py-0.5 text-[9px] bg-gradient-to-r from-orange-500 to-rose-500 text-white rounded-full shadow-xs">{{ $item->badge_text }}</span>
+                                    <span class="px-2 py-0.5 text-[9px] bg-[#EEF2EC] text-[#213224] border border-[#CFD8CC] rounded-full font-bold">{{ $item->badge_text }}</span>
                                 @endif
                                 @if($item->children->isNotEmpty() || $item->is_mega_menu)
                                     <svg class="w-3 h-3 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
@@ -221,28 +220,28 @@
                 <svg x-cloak x-show="storeDark" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
             </button>
 
-            <a href="{{ route('wishlist.index') }}" class="relative p-2 rounded-full hover:bg-[var(--color-surface-alt)] hover:text-[var(--color-accent)] transition" aria-label="Wishlist">
+            <a href="{{ route('wishlist.index') }}" class="relative p-2 rounded-full hover:bg-[var(--color-surface-alt)] hover:text-[var(--color-primary)] transition" aria-label="Wishlist">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
                 <span x-cloak x-show="$store.commerce.wishlistCount > 0" x-text="$store.commerce.wishlistCount"
-                      class="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-gradient-to-r from-rose-500 to-orange-500 text-white text-[10px] font-bold flex items-center justify-center shadow-sm"></span>
+                      class="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-[#213224] text-white text-[10px] font-bold flex items-center justify-center"></span>
             </a>
 
             @auth
                 <a href="{{ auth()->user()->is_admin ? route('admin.dashboard') : route('account.dashboard') }}"
-                   class="hidden sm:inline-flex p-2 rounded-full hover:bg-[var(--color-surface-alt)] hover:text-[var(--color-accent)] transition" title="Account">
+                   class="hidden sm:inline-flex p-2 rounded-full hover:bg-[var(--color-surface-alt)] hover:text-[var(--color-primary)] transition" title="Account">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                 </a>
             @else
-                <a href="{{ route('login') }}" class="hidden sm:inline-flex p-2 rounded-full hover:bg-[var(--color-surface-alt)] hover:text-[var(--color-accent)] transition" title="Sign In">
+                <a href="{{ route('login') }}" class="hidden sm:inline-flex p-2 rounded-full hover:bg-[var(--color-surface-alt)] hover:text-[var(--color-primary)] transition" title="Sign In">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                 </a>
             @endauth
 
             <button @click="$store.commerce.cartOpen = true"
-                    class="relative ml-1 px-3.5 py-2 rounded-full bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 text-white shadow-md shadow-indigo-950/20 flex items-center gap-2 hover:scale-105 transition-transform cursor-pointer"
+                    class="relative ml-1 px-3.5 py-2 rounded-full bg-[#213224] text-[#F7F7F3] shadow-sm flex items-center gap-2 hover:bg-[#2E4432] transition cursor-pointer"
                     aria-label="Shopping Bag">
-                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                <span class="text-xs font-extrabold" x-text="$store.commerce.cart.count || 0">0</span>
+                <svg class="w-4 h-4 text-[#D4BA86]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                <span class="text-xs font-bold" x-text="$store.commerce.cart.count || 0">0</span>
             </button>
         </div>
     </div>
@@ -269,17 +268,14 @@
     @yield('content')
 </main>
 
-<!-- Vibrant Aurora Luxury Footer -->
-<footer class="relative overflow-hidden border-t border-white/10 text-[#F8F6FF] mt-20"
-        style="background: linear-gradient(155deg, #0D0B1F 0%, #1C1642 52%, #2B1329 100%);">
-    <div class="pointer-events-none absolute -top-28 -left-24 w-96 h-96 rounded-full bg-indigo-500/20 blur-3xl"></div>
-    <div class="pointer-events-none absolute -bottom-28 right-0 w-96 h-96 rounded-full bg-orange-500/20 blur-3xl"></div>
-    <div class="h-1 w-full bg-gradient-to-r from-orange-500 via-rose-500 to-indigo-500"></div>
+<!-- Heritage Dark Olive Footer -->
+<footer class="relative overflow-hidden border-t border-white/10 text-[#F2F4F0] mt-20"
+        style="background: linear-gradient(160deg, #172219 0%, #202F23 60%, #19241B 100%);">
     <div class="relative z-10 store-container py-16 lg:py-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
         <div class="lg:col-span-4 space-y-4">
-            <div class="font-editorial text-3xl tracking-[0.06em] uppercase text-gradient-vibrant font-bold">{{ $siteSettings['store_name'] }}</div>
-            <p class="text-sm text-indigo-200/80 leading-relaxed max-w-sm">{{ $siteSettings['footer_about'] }}</p>
-            <div class="text-xs text-indigo-200/70 space-y-1 pt-2">
+            <div class="font-editorial text-3xl tracking-[0.06em] uppercase text-[#F7F7F3] font-semibold">{{ $siteSettings['store_name'] }}</div>
+            <p class="text-sm text-[#B7C2B8] leading-relaxed max-w-sm">{{ $siteSettings['footer_about'] }}</p>
+            <div class="text-xs text-[#9AA89C] space-y-1 pt-2">
                 <div>{{ $siteSettings['business_address_line1'] }}, {{ $siteSettings['business_city'] }} {{ $siteSettings['business_postal_code'] }}</div>
                 <div>{{ $siteSettings['support_phone'] }} · {{ $siteSettings['store_email'] }}</div>
                 <div>{{ $siteSettings['store_hours'] }}</div>
@@ -287,46 +283,46 @@
         </div>
 
         <div class="lg:col-span-2 space-y-3">
-            <div class="text-xs uppercase tracking-[0.18em] text-amber-300 font-bold">{{ $footerCol1?->name ?? 'Collections' }}</div>
-            <ul class="space-y-2 text-sm text-indigo-200/80">
+            <div class="text-xs uppercase tracking-[0.18em] text-[#D4BA86] font-bold">{{ $footerCol1?->name ?? 'Collections' }}</div>
+            <ul class="space-y-2 text-sm text-[#C4CEC5]">
                 @if($footerCol1 && $footerCol1->rootItems->isNotEmpty())
                     @foreach($footerCol1->rootItems as $fi)
-                        <li><a href="{{ $fi->url }}" class="hover:text-amber-300 transition">{{ $fi->label }}</a></li>
+                        <li><a href="{{ $fi->url }}" class="hover:text-white transition">{{ $fi->label }}</a></li>
                     @endforeach
                 @else
-                    <li><a href="{{ route('shop') }}" class="hover:text-amber-300 transition">All Leather Goods</a></li>
+                    <li><a href="{{ route('shop') }}" class="hover:text-white transition">All Leather Goods</a></li>
                     @foreach($navCategories->take(4) as $fc)
-                        <li><a href="{{ route('category.show', $fc->slug) }}" class="hover:text-amber-300 transition">{{ $fc->name }}</a></li>
+                        <li><a href="{{ route('category.show', $fc->slug) }}" class="hover:text-white transition">{{ $fc->name }}</a></li>
                     @endforeach
                 @endif
             </ul>
         </div>
 
         <div class="lg:col-span-3 space-y-3">
-            <div class="text-xs uppercase tracking-[0.18em] text-amber-300 font-bold">{{ $footerCol2?->name ?? 'Client Concierge' }}</div>
-            <ul class="space-y-2 text-sm text-indigo-200/80">
-                <li><a href="{{ route('order.track') }}" class="hover:text-amber-300 transition">Track Your Order</a></li>
-                <li><a href="{{ route('faq') }}" class="hover:text-amber-300 transition">Craftsmanship & FAQs</a></li>
-                <li><a href="{{ route('contact') }}" class="hover:text-amber-300 transition">Contact & Boutique</a></li>
-                <li><a href="{{ route('page.show', 'shipping-policy') }}" class="hover:text-amber-300 transition">Shipping & Delivery Policy</a></li>
-                <li><a href="{{ route('page.show', 'return-and-refund-policy') }}" class="hover:text-amber-300 transition">Returns & Warranty</a></li>
+            <div class="text-xs uppercase tracking-[0.18em] text-[#D4BA86] font-bold">{{ $footerCol2?->name ?? 'Client Concierge' }}</div>
+            <ul class="space-y-2 text-sm text-[#C4CEC5]">
+                <li><a href="{{ route('order.track') }}" class="hover:text-white transition">Track Your Order</a></li>
+                <li><a href="{{ route('faq') }}" class="hover:text-white transition">Craftsmanship & FAQs</a></li>
+                <li><a href="{{ route('contact') }}" class="hover:text-white transition">Contact & Boutique</a></li>
+                <li><a href="{{ route('page.show', 'shipping-policy') }}" class="hover:text-white transition">Shipping & Delivery Policy</a></li>
+                <li><a href="{{ route('page.show', 'return-and-refund-policy') }}" class="hover:text-white transition">Returns & Warranty</a></li>
             </ul>
         </div>
 
         <div class="lg:col-span-3 space-y-4">
-            <div class="text-xs uppercase tracking-[0.18em] text-amber-300 font-bold">Private Dispatches</div>
-            <p class="text-sm text-indigo-200/80">Receive invitations to limited small-batch releases and private atelier previews.</p>
-            <form method="POST" action="{{ route('newsletter.subscribe') }}" class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-full p-1.5 backdrop-blur-md">
+            <div class="text-xs uppercase tracking-[0.18em] text-[#D4BA86] font-bold">Private Dispatches</div>
+            <p class="text-sm text-[#B7C2B8]">Receive invitations to limited small-batch releases and private atelier previews.</p>
+            <form method="POST" action="{{ route('newsletter.subscribe') }}" class="flex items-center gap-2 bg-white/8 border border-white/15 rounded-full p-1.5">
                 @csrf
                 <input type="hidden" name="source" value="footer">
                 <input type="email" name="email" required placeholder="Enter your email"
-                       class="bg-transparent text-sm flex-1 px-3 py-1.5 focus:outline-none text-white placeholder-indigo-200/50">
-                <button type="submit" class="px-4 py-2 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-xs uppercase tracking-wider text-white font-bold shadow-md hover:brightness-110 transition cursor-pointer">Join →</button>
+                       class="bg-transparent text-sm flex-1 px-3 py-1.5 focus:outline-none text-white placeholder-[#94A396]">
+                <button type="submit" class="px-4 py-2 rounded-full bg-[#F2F4F0] text-[#1D2B20] text-xs uppercase tracking-wider font-bold hover:bg-white transition cursor-pointer">Join →</button>
             </form>
-            <div class="flex items-center gap-4 pt-2 text-xs uppercase tracking-widest text-indigo-200/75">
-                @if(!empty($siteSettings['social_instagram']))<a href="{{ $siteSettings['social_instagram'] }}" target="_blank" rel="noopener" class="hover:text-amber-300">Instagram</a>@endif
-                @if(!empty($siteSettings['social_pinterest']))<a href="{{ $siteSettings['social_pinterest'] }}" target="_blank" rel="noopener" class="hover:text-amber-300">Pinterest</a>@endif
-                @if(!empty($siteSettings['social_youtube']))<a href="{{ $siteSettings['social_youtube'] }}" target="_blank" rel="noopener" class="hover:text-amber-300">YouTube</a>@endif
+            <div class="flex items-center gap-4 pt-2 text-xs uppercase tracking-widest text-[#B7C2B8]">
+                @if(!empty($siteSettings['social_instagram']))<a href="{{ $siteSettings['social_instagram'] }}" target="_blank" rel="noopener" class="hover:text-white">Instagram</a>@endif
+                @if(!empty($siteSettings['social_pinterest']))<a href="{{ $siteSettings['social_pinterest'] }}" target="_blank" rel="noopener" class="hover:text-white">Pinterest</a>@endif
+                @if(!empty($siteSettings['social_youtube']))<a href="{{ $siteSettings['social_youtube'] }}" target="_blank" rel="noopener" class="hover:text-white">YouTube</a>@endif
             </div>
         </div>
     </div>
