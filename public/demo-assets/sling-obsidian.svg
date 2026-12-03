@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#F6F5F2"/>
+  <circle cx="400" cy="295" r="215" fill="#C89B54" opacity="0.08"/>
+  <rect x='250' y='220' width='300' height='170' rx='36' fill='#232321'/><line x1='270' y1='285' x2='530' y2='285' stroke='#C89B54' stroke-width='4'/><rect x='382' y='273' width='36' height='24' rx='5' fill='#C89B54'/>
+  <text x="400" y="530" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="4" fill="#2A241E" opacity="0.85">NAVRANG TRANSIT SLING</text>
+  <text x="400" y="556" text-anchor="middle" font-family="sans-serif" font-size="10" letter-spacing="3" fill="#C89B54">HANDCRAFTED FULL-GRAIN LEATHER · AHMEDABAD</text>
+</svg>

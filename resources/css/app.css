@@ -1,0 +1,675 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Progressive View Transitions API */
+@view-transition {
+    navigation: auto;
+}
+
+/* ==========================================================================
+   SANJAY BAG HOUSE — KINETIC TYPOGRAPHY COMMERCE (Creative Agency System)
+   Inspired by Piccollo/Korsa, Freitag Redesign & Swiss Kinetic Grid
+   ========================================================================== */
+
+:root {
+    --color-primary: #141F17;
+    --color-secondary: #283C2C;
+    --color-accent: #9E7B42;
+    --color-bg: #F2F1EC;
+    --color-surface: #FFFFFF;
+    --color-surface-alt: #E7E9E2;
+    --color-text: #111813;
+    --color-text-muted: #545E56;
+    --color-border: #D2D7CD;
+    --font-heading: 'Syne', 'Space Grotesk', system-ui, sans-serif;
+    --font-body: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-size-base: 16px;
+    --radius-base: 16px;
+    --radius-btn: 9999px;
+    --shadow-card: 0 18px 40px -16px rgba(17, 24, 19, 0.09);
+    --container-max: 1440px;
+    --section-py: 5.5rem;
+    --scroll-skew: 0deg;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+.storefront-body {
+    background-color: var(--color-bg);
+    background-image:
+        linear-gradient(to right, rgba(20, 31, 23, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 31, 23, 0.035) 1px, transparent 1px);
+    background-size: 96px 96px;
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--font-size-base);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.store-dark .storefront-body {
+    background-color: #0C120E;
+    color: #F2F4F0;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+.font-editorial,
+.font-kinetic {
+    font-family: var(--font-heading);
+}
+
+.font-sans-body {
+    font-family: var(--font-body);
+}
+
+.font-tech {
+    font-family: var(--font-mono);
+}
+
+.store-container {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .store-container {
+        padding-left: 2.5rem;
+        padding-right: 2.5rem;
+    }
+}
+
+.store-section {
+    padding-top: var(--section-py);
+    padding-bottom: var(--section-py);
+}
+
+/* Dynamic Theme Utility Classes */
+.theme-surface {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    border-radius: var(--radius-base);
+    box-shadow: var(--shadow-card);
+}
+
+.theme-surface-alt {
+    background-color: var(--color-surface-alt);
+    border-color: var(--color-border);
+}
+
+.theme-border {
+    border-color: var(--color-border);
+}
+
+.theme-muted {
+    color: var(--color-text-muted);
+}
+
+.theme-accent {
+    color: var(--color-accent);
+}
+
+.text-gradient-vibrant {
+    color: #DFC697;
+}
+
+.text-gradient-royal {
+    color: var(--color-primary);
+}
+
+.store-dark .text-gradient-royal {
+    color: #EEF2EC;
+}
+
+/* ==========================================================================
+   1. OVERSIZED KINETIC HEADLINES & OUTLINED STROKE TYPOGRAPHY
+   ========================================================================== */
+
+.kinetic-display {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    text-transform: uppercase;
+}
+
+.kinetic-stroke-light {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(242, 241, 236, 0.36);
+}
+
+.kinetic-stroke-gold {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(216, 190, 139, 0.50);
+}
+
+.kinetic-stroke-dark {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(20, 31, 23, 0.22);
+    transition: color 0.35s ease, -webkit-text-stroke-color 0.35s ease;
+}
+
+.store-dark .kinetic-stroke-dark {
+    -webkit-text-stroke: 1.5px rgba(242, 244, 240, 0.24);
+}
+
+.group:hover .kinetic-stroke-fill,
+.kinetic-stroke-fill:hover {
+    color: var(--color-primary);
+    -webkit-text-stroke-color: var(--color-primary);
+}
+
+.store-dark .group:hover .kinetic-stroke-fill,
+.store-dark .kinetic-stroke-fill:hover {
+    color: #F2F4F0;
+    -webkit-text-stroke-color: #F2F4F0;
+}
+
+/* Masked Upward Kinetic Headline Reveal */
+.kinetic-mask {
+    overflow: hidden;
+    display: block;
+}
+
+@keyframes kineticRiseIn {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 108%, 0) skewY(3deg);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) skewY(0deg);
+    }
+}
+
+.kinetic-rise {
+    display: block;
+    animation: kineticRiseIn 0.88s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.kinetic-rise-delay-1 {
+    animation-delay: 0.10s;
+}
+
+.kinetic-rise-delay-2 {
+    animation-delay: 0.20s;
+}
+
+/* ==========================================================================
+   2. MOVING KINETIC TEXT BEHIND FLOATING CUTOUT PRODUCT IMAGES
+   ========================================================================== */
+
+@keyframes marqueeLeft {
+    0% { transform: translate3d(0, 0, 0) skewX(var(--scroll-skew, 0deg)); }
+    100% { transform: translate3d(-50%, 0, 0) skewX(var(--scroll-skew, 0deg)); }
+}
+
+@keyframes marqueeRight {
+    0% { transform: translate3d(-50%, 0, 0) skewX(var(--scroll-skew, 0deg)); }
+    100% { transform: translate3d(0, 0, 0) skewX(var(--scroll-skew, 0deg)); }
+}
+
+.marquee-track,
+.kinetic-marquee-left {
+    display: flex;
+    width: max-content;
+    animation: marqueeLeft 28s linear infinite;
+    will-change: transform;
+}
+
+.kinetic-marquee-right {
+    display: flex;
+    width: max-content;
+    animation: marqueeRight 32s linear infinite;
+    will-change: transform;
+}
+
+.kinetic-marquee-fast {
+    display: flex;
+    width: max-content;
+    animation: marqueeLeft 16s linear infinite;
+    will-change: transform;
+}
+
+/* Floating Transparent Cutout Bag Stage */
+@keyframes bagLevitate {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -10px, 0); }
+}
+
+.cutout-levitate {
+    animation: bagLevitate 5.8s ease-in-out infinite;
+    filter: drop-shadow(0 34px 36px rgba(8, 14, 10, 0.42));
+    will-change: transform;
+}
+
+.cutout-card-shadow {
+    filter: drop-shadow(0 20px 24px rgba(16, 26, 18, 0.18));
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+}
+
+.group:hover .cutout-card-shadow {
+    transform: translate3d(0, -8px, 0) scale(1.06) rotate(-1.5deg);
+    filter: drop-shadow(0 28px 32px rgba(16, 26, 18, 0.26));
+}
+
+/* ==========================================================================
+   3. HORIZONTAL SCROLLING COLLECTIONS (Drag + Wheel + Snap)
+   ========================================================================== */
+
+.cinema-slider-track,
+.kinetic-reel {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    cursor: grab;
+}
+
+.kinetic-reel.is-dragging {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+    cursor: grabbing;
+    user-select: none;
+}
+
+.cinema-slider-track::-webkit-scrollbar,
+.kinetic-reel::-webkit-scrollbar {
+    display: none;
+}
+
+.cinema-slide-item,
+.kinetic-reel-item {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+   4. CURSOR-RESPONSIVE FOLLOWER PILL & MAGNETIC CONTROLS
+   ========================================================================== */
+
+.agency-cursor {
+    display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .agency-cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 9999;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        margin-left: -9px;
+        margin-top: -9px;
+        border-radius: 9999px;
+        border: 1.5px solid #141F17;
+        background-color: rgba(20, 31, 23, 0.08);
+        color: #F2F1EC;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        transition:
+            width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+            height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+            margin 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 0.25s ease,
+            border-color 0.25s ease,
+            opacity 0.2s ease;
+        will-change: transform, width, height;
+    }
+
+    .agency-cursor.is-expanded {
+        width: 86px;
+        height: 36px;
+        margin-left: -43px;
+        margin-top: -18px;
+        background-color: #141F17;
+        border-color: rgba(230, 210, 166, 0.55);
+        box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.35);
+    }
+}
+
+[data-magnetic] {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+/* ==========================================================================
+   5. CREATIVE PAGE TRANSITIONS (Kinetic Shutter Wipe)
+   ========================================================================== */
+
+.page-shutter {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    background-color: #111913;
+    color: #F2F1EC;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transform: scaleY(0);
+    transform-origin: top center;
+    transition: transform 0.46s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.page-shutter.shutter-enter-start {
+    transform: scaleY(1);
+    transform-origin: top center;
+}
+
+.page-shutter.shutter-leave-active {
+    pointer-events: auto;
+    transform: scaleY(1);
+    transform-origin: bottom center;
+}
+
+/* ==========================================================================
+   ARCHITECTURAL GLASS, CARDS & AGENCY BUTTONS
+   ========================================================================== */
+
+.glass-dock-dark {
+    background: rgba(16, 24, 18, 0.72);
+    backdrop-filter: blur(22px) saturate(175%);
+    -webkit-backdrop-filter: blur(22px) saturate(175%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.45);
+}
+
+.glass-dock-light {
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(22px) saturate(185%);
+    -webkit-backdrop-filter: blur(22px) saturate(185%);
+    border: 1px solid rgba(210, 215, 205, 0.95);
+    box-shadow: 0 16px 38px -14px rgba(17, 24, 19, 0.12);
+}
+
+.store-dark .glass-dock-light {
+    background: rgba(18, 26, 20, 0.86);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #F2F4F0;
+}
+
+.glass-panel-dark {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+    backdrop-filter: blur(20px) saturate(165%);
+    -webkit-backdrop-filter: blur(20px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.glass-panel-light {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+}
+
+.store-dark .glass-panel-light {
+    background: rgba(21, 31, 24, 0.90);
+    border-color: #263429;
+}
+
+.glass-circle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: #FFFFFF;
+    border: 1px solid var(--color-border);
+    color: #111813;
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+}
+
+.glass-circle-btn:hover {
+    background: #141F17;
+    border-color: #141F17;
+    color: #F2F1EC;
+    transform: scale(1.06);
+}
+
+.glass-circle-btn-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #FFFFFF;
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+}
+
+.glass-circle-btn-dark:hover {
+    background: #F2F1EC;
+    color: #111813;
+    transform: scale(1.06);
+}
+
+.btn-luxury-primary {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    background-color: var(--color-primary);
+    color: #F2F1EC;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-btn);
+    padding: 0.95rem 2.1rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+}
+
+.btn-luxury-primary:hover {
+    background-color: var(--color-secondary);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -8px rgba(20, 31, 23, 0.35);
+}
+
+.btn-luxury-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    background-color: #FFFFFF;
+    color: var(--color-primary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-btn);
+    padding: 0.9rem 2rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+}
+
+.btn-luxury-outline:hover {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #F2F1EC;
+    transform: translateY(-2px);
+}
+
+.vibrant-card {
+    position: relative;
+    background-color: #FFFFFF;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-base);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+
+.store-dark .vibrant-card {
+    background-color: #151F18;
+    border-color: #263429;
+}
+
+.vibrant-card:hover {
+    transform: translateY(-5px);
+    border-color: #141F17;
+    box-shadow: 0 24px 48px -18px rgba(17, 24, 19, 0.16);
+}
+
+.spotlight-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.spotlight-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(20, 31, 23, 0.05), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.spotlight-card:hover::before {
+    opacity: 1;
+}
+
+.editorial-image-wrap {
+    overflow: hidden;
+    position: relative;
+    border-radius: calc(var(--radius-base) - 4px);
+    background-color: #F6F6F2;
+}
+
+.nav-link-vibrant {
+    position: relative;
+}
+
+.nav-link-vibrant::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 100%;
+    height: 1.5px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link-vibrant:hover::after {
+    transform: scaleX(1);
+}
+
+/* Scroll-Reveal Progressive Entrance */
+@media (prefers-reduced-motion: no-preference) {
+    .js-motion .reveal-up {
+        opacity: 0;
+        transform: translateY(26px);
+        transition: opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1), transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .js-motion .reveal-up.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.editorial-prose h2 {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-top: 2rem;
+    margin-bottom: 0.85rem;
+}
+.editorial-prose h3 {
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-top: 1.5rem;
+    margin-bottom: 0.65rem;
+}
+.editorial-prose p {
+    line-height: 1.8;
+    margin-bottom: 1.15rem;
+    color: var(--color-text-muted);
+}
+.editorial-prose ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+    margin-bottom: 1.25rem;
+    color: var(--color-text-muted);
+}
+
+@keyframes posterKenBurns {
+    0% { transform: scale(1.0) translate3d(0, 0, 0); }
+    100% { transform: scale(1.075) translate3d(-1.2%, -0.8%, 0); }
+}
+
+@keyframes posterProgressFill {
+    0% { transform: scaleX(0); }
+    100% { transform: scaleX(1); }
+}
+
+.poster-ken-burns {
+    animation: posterKenBurns 6.4s ease-out forwards;
+    will-change: transform;
+}
+
+.poster-progress-active {
+    transform-origin: left center;
+    animation: posterProgressFill 5.8s linear forwards;
+}
+
+.poster-progress-paused {
+    animation-play-state: paused;
+}
+
+.laurel-card {
+    position: relative;
+    background: linear-gradient(155deg, rgba(25, 39, 29, 0.96) 0%, rgba(15, 24, 18, 0.98) 100%);
+    border: 1px solid rgba(216, 190, 139, 0.22);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.38s ease;
+}
+
+.laurel-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(216, 190, 139, 0.62);
+    box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.55), 0 0 28px rgba(216, 190, 139, 0.12);
+}
+
+@media print {
+    .no-print { display: none !important; }
+    body { background: #ffffff !important; color: #000000 !important; }
+}
