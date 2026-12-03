@@ -89,6 +89,8 @@ class BuilderController extends Controller
                     $incomingContent['slides'] = $decoded;
                 } elseif (isset($existingContent['tiles'])) {
                     $incomingContent['tiles'] = $decoded;
+                } elseif (isset($existingContent['clients'])) {
+                    $incomingContent['clients'] = $decoded;
                 } else {
                     $incomingContent['items'] = $decoded;
                 }

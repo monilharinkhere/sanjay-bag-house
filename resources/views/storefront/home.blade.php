@@ -23,7 +23,7 @@
     })->values();
 
     $firstSectionType = $visibleBlocks->first()['section']->section_type ?? null;
-    $hasDarkHeroFirst = in_array($firstSectionType, ['hero_fullscreen', 'hero_video'], true);
+    $hasDarkHeroFirst = in_array($firstSectionType, ['hero_fullscreen', 'hero_slider', 'hero_video'], true);
 @endphp
 
 @if($hasDarkHeroFirst)

@@ -46,7 +46,7 @@
                     <option value="campaign" @selected($pageKey === 'campaign')>Seasonal Campaign Landing</option>
                 </select>
             </form>
-            <button @click="libraryOpen = true" class="px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold cursor-pointer">+ Add Section (27 Types)</button>
+            <button @click="libraryOpen = true" class="px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold cursor-pointer">+ Add Section ({{ count($catalog) }} Types)</button>
         </div>
 
         <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs">
@@ -154,7 +154,7 @@
                     $secDef = $catalog[$activeSection->section_type] ?? ['label' => $activeSection->section_type, 'variants' => ['default' => 'Default']];
                     $dc = $activeSection->content ?? [];
                     $ds = $activeSection->design ?? [];
-                    $repeaterData = $dc['slides'] ?? $dc['tiles'] ?? $dc['items'] ?? null;
+                    $repeaterData = $dc['slides'] ?? $dc['tiles'] ?? $dc['clients'] ?? $dc['items'] ?? null;
                 @endphp
                 <form method="POST" action="{{ route('admin.builder.update', $activeSection) }}" class="space-y-4 text-xs">
                     @csrf @method('PUT')

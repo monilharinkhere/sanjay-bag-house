@@ -31,7 +31,7 @@ class Phase4ThemeAndBuilderTest extends TestCase
     public function test_visual_builder_supports_27_sections_draft_publish_and_revision_rollback(): void
     {
         $builder = app(BuilderService::class);
-        $this->assertCount(27, $builder->sectionCatalog());
+        $this->assertGreaterThanOrEqual(27, count($builder->sectionCatalog()));
 
         // Add two sections to 'home'
         $this->actingAs($this->admin)->post('/admin/builder/sections', [
@@ -116,5 +116,26 @@ class Phase4ThemeAndBuilderTest extends TestCase
 
         $this->assertStringContainsString('#123456', $themeService->cssVariables());
         $this->assertStringContainsString('.atelier-badge', $themeService->cssVariables());
+    }
+
+    public function test_homepage_renders_sliding_campaign_posters_awards_and_our_clients(): void
+    {
+        $builder = app(BuilderService::class);
+        $catalog = $builder->sectionCatalog();
+
+        $this->assertArrayHasKey('poster_carousel', $catalog);
+        $this->assertArrayHasKey('awards_recognition', $catalog);
+        $this->assertArrayHasKey('our_clients', $catalog);
+
+        $builder->seedDefaultHomeLayout($this->admin->id);
+
+        $response = $this->get('/');
+        $response->assertStatus(200);
+        $response->assertSee('poster-heritage-atelier.jpg', false);
+        $response->assertSee('poster-grand-tour-luggage.jpg', false);
+        $response->assertSee('Campaign Editions');
+        $response->assertSee('Awards & Craft Laurels');
+        $response->assertSee('Our Clients & Partners');
+        $response->assertSee('Sabarmati Executive Aviation');
     }
 }
