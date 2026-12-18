@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#181512"/>
+  <circle cx="400" cy="295" r="215" fill="#D4A86A" opacity="0.08"/>
+  <rect x='225' y='185' width='350' height='245' rx='20' fill='#9A6533'/><path d='M340 185 Q340 130 400 130 Q460 130 460 185' fill='none' stroke='#9A6533' stroke-width='15'/><path d='M225 195 L400 295 L575 195' fill='none' stroke='#D4A86A' stroke-width='3' opacity='0.7'/><rect x='382' y='272' width='36' height='32' rx='6' fill='#D4A86A'/>
+  <text x="400" y="530" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="4" fill="#F5EFE6" opacity="0.85">SANJAY BAG HOUSE ATELIER</text>
+  <text x="400" y="556" text-anchor="middle" font-family="sans-serif" font-size="10" letter-spacing="3" fill="#D4A86A">HANDCRAFTED FULL-GRAIN LEATHER · AHMEDABAD</text>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <rect width="800" height="1000" fill="#F2EDE4"/>
+  <rect x="48" y="48" width="704" height="904" stroke="#DED6C8" stroke-width="1.5"/>
+  <path d="M310 380C310 320 350 280 400 280C450 280 490 320 490 380" stroke="#9A6B42" stroke-width="6" stroke-linecap="round"/>
+  <rect x="230" y="380" width="340" height="300" rx="8" fill="#E8DFD1" stroke="#141312" stroke-width="4"/>
+  <line x1="230" y1="465" x2="570" y2="465" stroke="#141312" stroke-width="3"/>
+  <rect x="382" y="447" width="36" height="36" rx="3" fill="#9A6B42" stroke="#141312" stroke-width="3"/>
+  <text x="400" y="770" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="6" fill="#666058">ATELIER EDITION</text>
+</svg>

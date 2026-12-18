@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#FAF6F0"/>
+  <circle cx="400" cy="295" r="215" fill="#D1A661" opacity="0.08"/>
+  <rect x='285' y='145' width='230' height='310' rx='18' fill='#96602E'/><rect x='303' y='163' width='194' height='274' rx='12' fill='none' stroke='#D1A661' stroke-width='2' stroke-dasharray='6 5'/><circle cx='485' cy='300' r='9' fill='#D1A661'/>
+  <text x="400" y="530" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="4" fill="#2A241E" opacity="0.85">DIPLOMAT RFID FOLIO</text>
+  <text x="400" y="556" text-anchor="middle" font-family="sans-serif" font-size="10" letter-spacing="3" fill="#D1A661">HANDCRAFTED FULL-GRAIN LEATHER · AHMEDABAD</text>
+</svg>

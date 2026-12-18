@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#F3F4EF"/>
+  <circle cx="400" cy="295" r="215" fill="#B08543" opacity="0.08"/>
+  <path d='M280 210 Q280 135 400 135 Q520 135 520 210 L530 430 Q530 450 505 450 L295 450 Q270 450 270 430 Z' fill='#3A4436'/><rect x='310' y='300' width='180' height='115' rx='16' fill='none' stroke='#B08543' stroke-width='3'/><path d='M365 135 Q400 95 435 135' fill='none' stroke='#B08543' stroke-width='8'/>
+  <text x="400" y="530" text-anchor="middle" font-family="Georgia, serif" font-size="16" letter-spacing="4" fill="#2A241E" opacity="0.85">MERIDIAN BACKPACK</text>
+  <text x="400" y="556" text-anchor="middle" font-family="sans-serif" font-size="10" letter-spacing="3" fill="#B08543">HANDCRAFTED FULL-GRAIN LEATHER · AHMEDABAD</text>
+</svg>
