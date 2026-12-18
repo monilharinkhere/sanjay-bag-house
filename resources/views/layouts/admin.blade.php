@@ -41,6 +41,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Control Center') — {{ $siteSettings['store_name'] ?? 'Admin' }}</title>
+    <link rel="icon" type="image/png" href="{{ $siteSettings['favicon_path'] ?: asset('images/brand/nsb6-favicon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
@@ -75,12 +76,13 @@
         <!-- Brand Bar -->
         <div class="h-16 px-4 flex items-center justify-between border-b border-slate-800/80">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 overflow-hidden">
-                <span class="w-9 h-9 rounded-lg bg-amber-600/20 border border-amber-500/40 text-amber-400 flex items-center justify-center font-bold text-sm shrink-0">
-                    {{ strtoupper(substr($siteSettings['store_name'] ?? 'SB', 0, 2)) }}
+                <span x-show="sidebarCollapsed" class="w-9 h-9 rounded-lg bg-[#0E1510] border border-amber-500/35 p-1 flex items-center justify-center shrink-0">
+                    <img src="{{ asset('images/brand/nsb6-mark.png') }}" alt="{{ $siteSettings['store_name'] ?? 'NSB6' }}" class="w-full h-full object-contain">
                 </span>
-                <div x-show="!sidebarCollapsed" class="truncate">
-                    <div class="text-sm font-semibold text-white truncate">{{ $siteSettings['store_name'] ?? 'Commerce OS' }}</div>
-                    <div class="text-[11px] text-slate-400 tracking-wide uppercase">Enterprise Admin</div>
+                <div x-show="!sidebarCollapsed" class="flex items-center gap-2.5 truncate">
+                    <img src="{{ $siteSettings['logo_path'] ?: asset('images/brand/nsb6-horizontal.png') }}"
+                         alt="{{ $siteSettings['store_name'] ?? 'Commerce OS' }}"
+                         class="h-9 w-auto max-w-[175px] object-contain shrink-0">
                 </div>
             </a>
             <button @click="toggleSidebar()" class="hidden lg:inline-flex p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800" title="Toggle sidebar">

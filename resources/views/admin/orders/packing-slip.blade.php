@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <title>Packing Slip — {{ $order->order_number }}</title>
+    <link rel="icon" type="image/png" href="{{ $siteSettings['favicon_path'] ?: asset('images/brand/nsb6-favicon.png') }}">
     @vite(['resources/css/app.css'])
 </head>
 <body class="bg-white text-slate-900 p-8 max-w-3xl mx-auto text-xs">
@@ -12,7 +13,10 @@
     <div class="border-2 border-slate-900 p-6 space-y-6">
         <div class="flex justify-between border-b border-slate-300 pb-4">
             <div>
-                <h1 class="text-xl font-bold uppercase">{{ $siteSettings['store_name'] }} — Dispatch Packing Slip</h1>
+                <div class="inline-flex items-center rounded-lg bg-[#0E1510] px-3.5 py-1.5 mb-2" style="-webkit-print-color-adjust: exact; print-color-adjust: exact;">
+                    <img src="{{ $siteSettings['logo_path'] ?: asset('images/brand/nsb6-horizontal.png') }}" alt="{{ $siteSettings['store_name'] }}" class="h-8 w-auto object-contain">
+                </div>
+                <h1 class="text-lg font-bold uppercase">{{ $siteSettings['store_name'] }} — Dispatch Packing Slip</h1>
                 <div>Order: <strong>{{ $order->order_number }}</strong> · Placed: {{ $order->created_at?->format('d M Y') }}</div>
             </div>
             <div class="text-right">

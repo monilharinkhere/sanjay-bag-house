@@ -88,16 +88,34 @@
                 <textarea name="store_description" rows="2" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3.5 py-2.5 text-sm">{{ old('store_description', $values['store_description']) }}</textarea>
             </div>
             <div>
-                <label class="block text-xs font-semibold mb-1">Primary Logo (Light Header)</label>
+                <label class="block text-xs font-semibold mb-1">Primary Logo (Header Lockup)</label>
                 @if(!empty($values['logo_path']))
-                    <img src="{{ $values['logo_path'] }}" alt="Logo" class="h-9 mb-2 object-contain">
+                    <div class="mb-2.5 inline-flex items-center rounded-xl bg-[#0E1510] border border-slate-700 px-4 py-2.5 shadow-xs">
+                        <img src="{{ $values['logo_path'] }}" alt="Primary Logo" class="h-10 w-auto max-w-[220px] object-contain">
+                    </div>
                 @endif
-                <input type="file" name="logo_file" accept="image/*" class="text-xs">
+                <input type="file" name="logo_file" accept="image/*" class="block text-xs">
                 <input type="text" name="logo_path" value="{{ old('logo_path', $values['logo_path']) }}" placeholder="Or paste media URL" class="mt-2 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-xs">
             </div>
             <div>
+                <label class="block text-xs font-semibold mb-1">Secondary / Stacked Logo (Footer &amp; Sign-In)</label>
+                @if(!empty($values['logo_dark_path']))
+                    <div class="mb-2.5 inline-flex items-center rounded-xl bg-[#0E1510] border border-slate-700 px-4 py-2.5 shadow-xs">
+                        <img src="{{ $values['logo_dark_path'] }}" alt="Secondary Logo" class="h-12 w-auto max-w-[180px] object-contain">
+                    </div>
+                @endif
+                <input type="file" name="logo_dark_file" accept="image/*" class="block text-xs">
+                <input type="text" name="logo_dark_path" value="{{ old('logo_dark_path', $values['logo_dark_path']) }}" placeholder="Or paste media URL" class="mt-2 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-xs">
+            </div>
+            <div class="md:col-span-2">
                 <label class="block text-xs font-semibold mb-1">Favicon</label>
-                <input type="file" name="favicon_file" accept="image/*,.ico" class="text-xs">
+                @if(!empty($values['favicon_path']))
+                    <div class="mb-2.5 inline-flex items-center gap-2 rounded-xl bg-[#0E1510] border border-slate-700 px-3 py-2 shadow-xs">
+                        <img src="{{ $values['favicon_path'] }}" alt="Favicon" class="w-8 h-8 rounded object-contain">
+                        <span class="text-[11px] font-mono text-slate-300">{{ $values['favicon_path'] }}</span>
+                    </div>
+                @endif
+                <input type="file" name="favicon_file" accept="image/*,.ico" class="block text-xs">
                 <input type="text" name="favicon_path" value="{{ old('favicon_path', $values['favicon_path']) }}" placeholder="Or paste favicon URL" class="mt-2 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-xs">
             </div>
             <div class="md:col-span-2 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">

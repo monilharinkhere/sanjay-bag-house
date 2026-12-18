@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Production Setup Wizard — Sanjay Bag House</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/brand/nsb6-favicon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-[#0E1610] text-[#F2F1EC] antialiased py-10 px-4 sm:px-6">
@@ -52,7 +53,8 @@
      class="max-w-4xl mx-auto space-y-8">
 
     <div class="text-center space-y-2">
-        <p class="font-mono text-[11px] uppercase tracking-[0.28em] text-[#D8BE8B]">[ SANJAY BAG HOUSE // PRODUCTION INSTALLER ]</p>
+        <img src="{{ asset('images/brand/nsb6-stacked.png') }}" alt="NSB6" class="h-24 w-auto mx-auto mb-3 object-contain drop-shadow-[0_10px_28px_rgba(0,0,0,0.5)]">
+        <p class="font-mono text-[11px] uppercase tracking-[0.28em] text-[#D8BE8B]">[ NSB6 // PRODUCTION INSTALLER ]</p>
         <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Platform Readiness &amp; Guided Setup</h1>
         <p class="text-sm text-[#B5C1B6] max-w-xl mx-auto">Verify server compatibility, test your Hostinger MySQL or SQLite connection, initialize schema &amp; RBAC, and lock installation.</p>
     </div>

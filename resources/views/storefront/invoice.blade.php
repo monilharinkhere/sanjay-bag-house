@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <title>Tax Invoice {{ $order->invoice_number ?? $order->order_number }}</title>
+    <link rel="icon" type="image/png" href="{{ $siteSettings['favicon_path'] ?: asset('images/brand/nsb6-favicon.png') }}">
     @vite(['resources/css/app.css'])
 </head>
 <body class="bg-white text-slate-900 p-8 max-w-4xl mx-auto text-xs">
@@ -13,7 +14,10 @@
     <div class="border border-slate-300 p-8 space-y-6">
         <div class="flex justify-between items-start border-b border-slate-200 pb-6">
             <div>
-                <h1 class="text-2xl font-bold uppercase tracking-wide">{{ $siteSettings['business_legal_name'] ?: $siteSettings['store_name'] }}</h1>
+                <div class="inline-flex items-center rounded-xl bg-[#0E1510] px-4 py-2 mb-3" style="-webkit-print-color-adjust: exact; print-color-adjust: exact;">
+                    <img src="{{ $siteSettings['logo_path'] ?: asset('images/brand/nsb6-horizontal.png') }}" alt="{{ $siteSettings['store_name'] }}" class="h-9 w-auto object-contain">
+                </div>
+                <h1 class="text-xl font-bold uppercase tracking-wide">{{ $siteSettings['business_legal_name'] ?: $siteSettings['store_name'] }}</h1>
                 <p class="text-slate-600 mt-1">{{ $siteSettings['business_address_line1'] }}, {{ $siteSettings['business_city'] }}, {{ $siteSettings['business_state'] }} {{ $siteSettings['business_postal_code'] }}</p>
                 @if(!empty($siteSettings['business_gstin']))<p class="font-mono font-semibold mt-1">GSTIN: {{ $siteSettings['business_gstin'] }}</p>@endif
                 <p class="text-slate-500">{{ $siteSettings['store_email'] }} · {{ $siteSettings['support_phone'] }}</p>

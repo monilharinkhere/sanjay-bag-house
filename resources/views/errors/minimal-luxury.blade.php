@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $code ?? 'Error' }} — {{ $heading ?? 'Sanjay Bag House' }}</title>
+    <link rel="icon" type="image/png" href="/images/brand/nsb6-favicon.png">
     <style>
         :root {
             color-scheme: dark;
@@ -93,6 +94,7 @@
 </head>
 <body>
     <main class="card">
+        <img src="/images/brand/nsb6-mark.png" alt="NSB6" style="height: 3.5rem; width: auto; margin: 0 auto 1rem; display: block; object-fit: contain;">
         <div class="eyebrow">[ {{ strtoupper($siteSettings['store_name'] ?? config('app.name', 'SANJAY BAG HOUSE')) }} // STATUS {{ $code ?? '' }} ]</div>
         <div class="status-code">{{ $code ?? 'ERROR' }}</div>
         <h1>{{ $heading ?? 'Unable to Complete Request' }}</h1>

@@ -5,6 +5,9 @@
 <section class="store-section">
     <div class="store-container max-w-lg mx-auto">
         <div class="text-center mb-10 space-y-2">
+            <div class="inline-flex items-center justify-center rounded-2xl bg-[#0E1510] border border-[#D8BE8B]/35 px-4 py-2.5 mb-2 shadow-md">
+                <img src="{{ $siteSettings['logo_path'] ?: asset('images/brand/nsb6-horizontal.png') }}" alt="{{ $siteSettings['store_name'] ?? 'NSB6' }}" class="h-9 w-auto object-contain">
+            </div>
             <div class="text-xs uppercase tracking-[0.22em] theme-accent font-semibold">Private Membership</div>
             <h1 class="font-editorial text-4xl font-medium">Create Your Account</h1>
             <p class="text-sm theme-muted">Enjoy seamless checkout, order tracking, warranty registration, and saved wishlists.</p>

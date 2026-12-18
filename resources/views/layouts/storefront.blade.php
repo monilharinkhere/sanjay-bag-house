@@ -35,16 +35,18 @@
         $pageTitle = trim($__env->yieldContent('meta_title')) ?: ($siteSettings['seo_default_title'] ?? $siteSettings['store_name']);
         $pageDesc = trim($__env->yieldContent('meta_description')) ?: ($siteSettings['seo_default_description'] ?? $siteSettings['store_description']);
         $canonicalUrl = trim($__env->yieldContent('canonical_url')) ?: url()->current();
-        $ogImage = trim($__env->yieldContent('og_image')) ?: ($siteSettings['seo_og_image'] ?: asset('images/placeholder-product.svg'));
+        $ogImage = trim($__env->yieldContent('og_image')) ?: ($siteSettings['seo_og_image'] ?: asset('images/brand/nsb6-og.png'));
+        $faviconUrl = $siteSettings['favicon_path'] ?: asset('images/brand/nsb6-favicon.png');
+        $headerLogoUrl = $siteSettings['logo_path'] ?: asset('images/brand/nsb6-horizontal.png');
+        $footerLogoUrl = $siteSettings['logo_dark_path'] ?: ($siteSettings['logo_path'] ?: asset('images/brand/nsb6-stacked.png'));
         $isFullBleedHero = trim($__env->yieldContent('full_bleed_hero')) === '1';
     @endphp
 
     <title>{{ $pageTitle }}</title>
     <meta name="description" content="{{ $pageDesc }}">
     <link rel="canonical" href="{{ $canonicalUrl }}">
-    @if(!empty($siteSettings['favicon_path']))
-        <link rel="icon" href="{{ $siteSettings['favicon_path'] }}">
-    @endif
+    <link rel="icon" type="image/png" href="{{ $faviconUrl }}">
+    <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
     @if(!empty($siteSettings['google_search_console_verification']))
         <meta name="google-site-verification" content="{{ $siteSettings['google_search_console_verification'] }}">
     @endif
@@ -111,7 +113,8 @@
 {{-- Creative Page Shutter Wipe (Kinetic Agency Transitions) --}}
 <div id="kinetic-page-shutter" class="page-shutter shutter-enter-start no-print" aria-hidden="true">
     <div class="text-center px-6">
-        <p class="font-tech text-[11px] uppercase tracking-[0.32em] text-[#D8BE8B] mb-3">[ SBH // KINETIC ATELIER ]</p>
+        <img src="{{ asset('images/brand/nsb6-mark.png') }}" alt="" class="h-14 sm:h-16 w-auto mx-auto mb-4 object-contain drop-shadow-[0_6px_24px_rgba(216,190,139,0.28)]">
+        <p class="font-tech text-[11px] uppercase tracking-[0.32em] text-[#D8BE8B] mb-3">[ NSB6 // QUALITY WITHOUT COMPROMISE ]</p>
         <p id="kinetic-shutter-label" class="kinetic-display text-3xl sm:text-5xl md:text-6xl text-[#F2F1EC]">{{ $siteSettings['store_name'] }}</p>
     </div>
 </div>
@@ -163,21 +166,28 @@
                 </button>
 
                 <a href="{{ route('home') }}" data-magnetic="0.18" data-transition-label="{{ strtoupper($siteSettings['store_name']) }}" class="flex items-center gap-3 group">
-                    @if(!empty($siteSettings['logo_path']))
-                        <img src="{{ $siteSettings['logo_path'] }}" alt="{{ $siteSettings['store_name'] }}" class="h-8 sm:h-9 object-contain">
+                    @if(!empty($headerLogoUrl))
+                        <span :class="(storeDark || ({{ $isFullBleedHero ? 'true' : 'false' }} && !scrolled))
+                                  ? 'bg-transparent border-transparent px-1 py-0.5'
+                                  : 'bg-[#0E1510] border-[#D8BE8B]/35 shadow-sm px-3.5 py-1.5'"
+                              class="inline-flex items-center rounded-full border transition-all duration-300">
+                            <img src="{{ $headerLogoUrl }}"
+                                 alt="{{ $siteSettings['store_name'] }}"
+                                 class="h-8 sm:h-9 w-auto max-w-[170px] sm:max-w-[210px] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)] transition-transform duration-300 group-hover:scale-[1.02]">
+                        </span>
                     @else
                         <span :class="({{ $isFullBleedHero ? 'true' : 'false' }} && !scrolled)
                                   ? 'bg-[#F2F1EC] text-[#111813]'
                                   : 'bg-[#141F17] text-[#F2F1EC]'"
                               class="hidden sm:flex w-9 h-9 rounded-full items-center justify-center font-tech text-[11px] font-bold tracking-wider transition-transform duration-300 group-hover:rotate-12">
-                            SBH
+                            NSB6
                         </span>
                         <div class="leading-none">
                             <span class="font-kinetic text-base sm:text-lg font-extrabold tracking-[-0.03em] uppercase block">
                                 {{ $siteSettings['store_name'] }}
                             </span>
                             <span class="block font-tech text-[9px] uppercase tracking-[0.24em] opacity-65 mt-0.5">
-                                CARRY STUDIO // EST. 1986
+                                QUALITY WITHOUT COMPROMISE
                             </span>
                         </div>
                     @endif
@@ -345,7 +355,14 @@
     <div class="store-container py-14 lg:py-18 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
         <div class="lg:col-span-4 space-y-4">
             <div class="font-tech text-[10px] uppercase tracking-[0.26em] text-[#D8BE8B]">[ 00 // STUDIO MANIFESTO ]</div>
-            <div class="font-kinetic text-2xl tracking-tight uppercase text-[#F7F7F3] font-extrabold">{{ $siteSettings['store_name'] ?: 'Sanjay Bag House' }}</div>
+            @if(!empty($footerLogoUrl))
+                <a href="{{ route('home') }}" class="inline-block py-1 group">
+                    <img src="{{ $footerLogoUrl }}"
+                         alt="{{ $siteSettings['store_name'] ?: 'Sanjay Bag House' }}"
+                         class="h-24 sm:h-28 w-auto object-contain drop-shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-[1.02]">
+                </a>
+            @endif
+            <div class="font-kinetic text-xl tracking-tight uppercase text-[#F7F7F3] font-extrabold">{{ $siteSettings['store_name'] ?: 'Sanjay Bag House' }}</div>
             @if(!empty($siteSettings['footer_about']))
                 <p class="text-sm text-[#B5C1B6] leading-relaxed max-w-sm">{{ $siteSettings['footer_about'] }}</p>
             @endif
@@ -436,9 +453,15 @@
     <div @click="$store.commerce.mobileMenuOpen = false" class="fixed inset-0 bg-black/65 backdrop-blur-sm"></div>
     <div class="relative w-80 max-w-full bg-[#111913] text-[#F2F1EC] h-full p-6 flex flex-col justify-between overflow-y-auto z-10 border-r border-white/15">
         <div class="space-y-6">
-            <div class="flex items-center justify-between pb-4 border-b border-white/12">
-                <span class="font-kinetic text-xl uppercase font-extrabold">{{ $siteSettings['store_name'] }}</span>
-                <button @click="$store.commerce.mobileMenuOpen = false" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center cursor-pointer">✕</button>
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-white/12">
+                <a href="{{ route('home') }}" class="inline-flex items-center">
+                    @if(!empty($headerLogoUrl))
+                        <img src="{{ $headerLogoUrl }}" alt="{{ $siteSettings['store_name'] }}" class="h-9 w-auto max-w-[190px] object-contain">
+                    @else
+                        <span class="font-kinetic text-xl uppercase font-extrabold">{{ $siteSettings['store_name'] }}</span>
+                    @endif
+                </a>
+                <button @click="$store.commerce.mobileMenuOpen = false" class="w-8 h-8 shrink-0 rounded-full bg-white/10 flex items-center justify-center cursor-pointer">✕</button>
             </div>
             <nav class="space-y-2">
                 <a href="{{ route('home') }}" class="block py-2.5 border-b border-white/10 font-kinetic text-xl font-extrabold uppercase">01 // Home</a>

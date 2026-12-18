@@ -4,15 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Administrator Sign In — {{ $siteSettings['store_name'] ?? 'Commerce OS' }}</title>
+    <link rel="icon" type="image/png" href="{{ $siteSettings['favicon_path'] ?: asset('images/brand/nsb6-favicon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-6">
     <div class="w-full max-w-md">
         <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-400 font-bold text-lg mb-4">
-                {{ strtoupper(substr($siteSettings['store_name'] ?? 'SB', 0, 2)) }}
-            </div>
-            <h1 class="text-2xl font-semibold tracking-tight text-white">{{ $siteSettings['store_name'] ?? 'Commerce OS' }}</h1>
+            <img src="{{ $siteSettings['logo_dark_path'] ?: ($siteSettings['logo_path'] ?: asset('images/brand/nsb6-stacked.png')) }}"
+                 alt="{{ $siteSettings['store_name'] ?? 'NSB6' }}"
+                 class="h-24 w-auto mx-auto mb-4 object-contain drop-shadow-[0_10px_28px_rgba(0,0,0,0.55)]">
+            <h1 class="text-xl font-semibold tracking-tight text-white">{{ $siteSettings['store_name'] ?? 'Commerce OS' }}</h1>
             <p class="text-sm text-slate-400 mt-1">Enterprise Administration Control Center</p>
         </div>
 

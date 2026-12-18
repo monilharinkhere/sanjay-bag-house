@@ -4,10 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Two-Factor Verification — {{ $siteSettings['store_name'] ?? 'Admin' }}</title>
+    <link rel="icon" type="image/png" href="{{ $siteSettings['favicon_path'] ?: asset('images/brand/nsb6-favicon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-6">
     <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-8 shadow-2xl">
+        <img src="{{ asset('images/brand/nsb6-mark.png') }}" alt="NSB6" class="h-12 w-auto mb-4 object-contain">
         <h1 class="text-xl font-semibold text-white">Two-Factor Security Check</h1>
         <p class="text-sm text-slate-400 mt-1 mb-6">Enter the 6-digit code from your authenticator app or an 8-character recovery code.</p>
 
