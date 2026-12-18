@@ -22,12 +22,31 @@ use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\CustomerAuthController;
 use App\Http\Controllers\InstallerController;
+use App\Http\Controllers\PublicStorageController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\ContentController;
 use App\Http\Controllers\Storefront\CustomerAccountController;
 use App\Http\Controllers\Storefront\StorefrontController;
 use Illuminate\Support\Facades\Route;
+
+// Symlink-free asset delivery routes for uploaded images, PDFs, branding & media in storage/app/public
+Route::get('/uploads/{path}', [PublicStorageController::class, 'show'])
+    ->where('path', '.*')
+    ->name('uploads.public');
+Route::get('/storage/{path}', [PublicStorageController::class, 'show'])
+    ->where('path', '.*')
+    ->name('storage.public');
+
+// Direct 1-click download endpoint when local release package is present in workspace
+Route::get('/download-client-installer', function () {
+    $package = base_path('releases/new-client-domain-setup.zip');
+    abort_unless(is_file($package), 404);
+
+    return response()->download($package, 'new-client-domain-setup.zip', [
+        'Content-Type' => 'application/zip',
+    ]);
+})->name('download.client-installer');
 
 // Guided Production Installer (Strictly locked with HTTP 403 once installed)
 Route::prefix('install')->name('install.')->middleware('throttle:15,1')->group(function () {

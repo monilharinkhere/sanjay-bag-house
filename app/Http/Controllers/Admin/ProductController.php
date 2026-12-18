@@ -379,11 +379,41 @@ class ProductController extends Controller
         $product->categories()->sync($catIds);
         $product->collections()->sync(array_filter((array) $request->input('collection_ids', [])));
 
+        // Upload direct primary featured image if provided
+        if ($request->hasFile('featured_image_file') && $request->file('featured_image_file')->isValid()) {
+            $primaryMedia = $mediaService->upload($request->file('featured_image_file'), null, $product->name);
+            $product->update(['featured_image' => $primaryMedia->url()]);
+        }
+
+        // Upload direct product video if provided
+        if ($request->hasFile('video_file') && $request->file('video_file')->isValid()) {
+            $videoMedia = $mediaService->upload($request->file('video_file'), null, $product->name.' Video');
+            $product->update(['video_url' => $videoMedia->url()]);
+        }
+
+        // Upload product brochure / care guide PDF if provided
+        if ($request->hasFile('brochure_file') && $request->file('brochure_file')->isValid()) {
+            $pdfMedia = $mediaService->upload($request->file('brochure_file'), null, $product->name.' Brochure PDF');
+            $currentSpecs = is_array($product->specifications) ? $product->specifications : [];
+            $currentSpecs['Product Brochure PDF'] = $pdfMedia->url();
+            $product->update(['specifications' => $currentSpecs]);
+        }
+
         // Upload new gallery files if provided
         if ($request->hasFile('gallery_files')) {
             $nextSort = (int) $product->images()->max('sort_order') + 1;
             foreach ($request->file('gallery_files') as $file) {
+                if (! $file || ! $file->isValid()) {
+                    continue;
+                }
                 $media = $mediaService->upload($file, null, $product->name);
+                if ($media->file_type === 'document') {
+                    $currentSpecs = is_array($product->specifications) ? $product->specifications : [];
+                    $currentSpecs['Product Brochure PDF'] = $media->url();
+                    $product->update(['specifications' => $currentSpecs]);
+
+                    continue;
+                }
                 ProductImage::create([
                     'product_id' => $product->id,
                     'media_file_id' => $media->id,

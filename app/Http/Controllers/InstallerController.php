@@ -102,18 +102,29 @@ class InstallerController extends Controller
 
         // Write production-safe .env updates when not running inside automated PHPUnit tests
         if (! app()->environment('testing')) {
-            $this->writeEnvironmentVariables([
+            $envUpdates = [
                 'APP_NAME' => $data['store_name'],
                 'APP_ENV' => 'production',
                 'APP_DEBUG' => 'false',
                 'APP_URL' => rtrim($data['app_url'], '/'),
                 'DB_CONNECTION' => $data['db_connection'],
-                'DB_HOST' => $data['db_host'] ?? '127.0.0.1',
-                'DB_PORT' => (string) ($data['db_port'] ?? 3306),
-                'DB_DATABASE' => $data['db_connection'] === 'mysql' ? (string) $data['db_database'] : '',
-                'DB_USERNAME' => $data['db_connection'] === 'mysql' ? (string) $data['db_username'] : '',
-                'DB_PASSWORD' => $data['db_connection'] === 'mysql' ? (string) ($data['db_password'] ?? '') : '',
-            ]);
+            ];
+
+            if ($data['db_connection'] === 'mysql') {
+                $envUpdates['DB_HOST'] = $data['db_host'] ?? '127.0.0.1';
+                $envUpdates['DB_PORT'] = (string) ($data['db_port'] ?? 3306);
+                $envUpdates['DB_DATABASE'] = (string) $data['db_database'];
+                $envUpdates['DB_USERNAME'] = (string) $data['db_username'];
+                $envUpdates['DB_PASSWORD'] = (string) ($data['db_password'] ?? '');
+            } else {
+                $sqliteFile = database_path('database.sqlite');
+                if (! is_file($sqliteFile)) {
+                    @touch($sqliteFile);
+                }
+                $envUpdates['DB_DATABASE'] = $sqliteFile;
+            }
+
+            $this->writeEnvironmentVariables($envUpdates);
 
             if (empty(config('app.key'))) {
                 Artisan::call('key:generate', ['--force' => true]);
@@ -129,6 +140,12 @@ class InstallerController extends Controller
                     'database.connections.mysql.password' => $data['db_password'] ?? '',
                 ]);
                 DB::purge('mysql');
+            } else {
+                config([
+                    'database.default' => 'sqlite',
+                    'database.connections.sqlite.database' => database_path('database.sqlite'),
+                ]);
+                DB::purge('sqlite');
             }
         }
 

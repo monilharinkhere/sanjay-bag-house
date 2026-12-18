@@ -117,7 +117,7 @@ class SettingsController extends Controller
                     }
                 }
 
-                $updates[$targetKey] = '/storage/'.$stored;
+                $updates[$targetKey] = '/uploads/'.$stored;
             }
         }
 

@@ -62,23 +62,45 @@
             <select name="type" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs">
                 <option value="">All File Types</option>
                 <option value="image" @selected(request('type') === 'image')>Images</option>
+                <option value="document" @selected(request('type') === 'document')>Documents / PDFs</option>
                 <option value="video" @selected(request('type') === 'video')>Videos</option>
             </select>
-            <button class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-amber-600 text-white text-xs font-semibold">Search</button>
+            <button class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-amber-600 text-white text-xs font-semibold cursor-pointer">Search</button>
         </form>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
             @forelse($files as $file)
                 @php $usedCount = $usageMap[$file->id] ?? 0; @endphp
-                <div x-data="{ edit: false }" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
+                <div x-data="{ edit: false, copied: false }" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
                     <div class="aspect-square bg-slate-100 dark:bg-slate-950 relative overflow-hidden flex items-center justify-center">
                         @if($file->file_type === 'image')
-                            <img src="{{ $file->url() }}" alt="{{ $file->alt_text }}" class="w-full h-full object-cover" loading="lazy">
+                            <a href="{{ $file->url() }}" target="_blank" class="w-full h-full block">
+                                <img src="{{ $file->url() }}" alt="{{ $file->alt_text }}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" loading="lazy">
+                            </a>
+                        @elseif($file->file_type === 'video')
+                            <video src="{{ $file->url() }}" controls preload="metadata" class="w-full h-full object-cover bg-black"></video>
                         @else
-                            <div class="text-xs font-mono uppercase text-slate-400">{{ $file->mime_type }}</div>
+                            <div class="p-4 text-center space-y-2.5">
+                                <div class="mx-auto w-14 h-14 rounded-2xl bg-rose-600/12 border border-rose-500/30 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold text-sm">
+                                    PDF
+                                </div>
+                                <div class="text-[11px] font-semibold text-slate-700 dark:text-slate-200 line-clamp-2 px-2">{{ $file->original_name }}</div>
+                                <div class="flex items-center justify-center gap-2 pt-1">
+                                    <a href="{{ $file->url() }}" target="_blank" rel="noopener"
+                                       class="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-amber-600 text-white text-[11px] font-semibold hover:opacity-90">
+                                        Open PDF ↗
+                                    </a>
+                                    <a href="{{ $file->url() }}?download=1"
+                                       class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-semibold hover:bg-slate-200 dark:hover:bg-slate-800">
+                                        Download
+                                    </a>
+                                </div>
+                            </div>
                         @endif
                         @if($file->webp_path)
                             <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-semibold">WebP</span>
+                        @elseif($file->file_type === 'document')
+                            <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-semibold">PDF</span>
                         @endif
                         <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-slate-900/80 text-white text-[10px]">{{ $usedCount }} use(s)</span>
                     </div>
@@ -87,7 +109,13 @@
                         <div>
                             <div class="font-semibold truncate" title="{{ $file->original_name }}">{{ $file->original_name }}</div>
                             <div class="text-[11px] text-slate-400">{{ $file->humanSize() }} @if($file->width)· {{ $file->width }}×{{ $file->height }}@endif</div>
-                            <input type="text" readonly value="{{ $file->url() }}" onclick="this.select()" class="mt-1.5 w-full rounded bg-slate-50 dark:bg-slate-950 px-2 py-1 font-mono text-[10px] text-slate-500">
+                            <div class="mt-1.5 flex items-center gap-1">
+                                <input type="text" readonly value="{{ $file->url() }}" onclick="this.select()" class="flex-1 min-w-0 rounded bg-slate-50 dark:bg-slate-950 px-2 py-1 font-mono text-[10px] text-slate-500">
+                                <button type="button"
+                                        @click="navigator.clipboard?.writeText('{{ $file->url() }}'); copied = true; setTimeout(() => copied = false, 1500)"
+                                        class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold shrink-0 cursor-pointer"
+                                        x-text="copied ? 'Copied!' : 'Copy'"></button>
+                            </div>
                         </div>
 
                         <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">

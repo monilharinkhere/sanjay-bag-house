@@ -51,10 +51,13 @@ class Category extends Model
         if (! $this->image_path) {
             return null;
         }
+        if (str_starts_with($this->image_path, '/storage/')) {
+            return '/uploads/'.ltrim(substr($this->image_path, strlen('/storage/')), '/');
+        }
 
         return str_starts_with($this->image_path, '/') || str_starts_with($this->image_path, 'http')
             ? $this->image_path
-            : '/storage/'.ltrim($this->image_path, '/');
+            : '/uploads/'.ltrim($this->image_path, '/');
     }
 
     public function cutoutImageUrl(): ?string
@@ -81,10 +84,13 @@ class Category extends Model
         if (! $p) {
             return null;
         }
+        if (str_starts_with($p, '/storage/')) {
+            return '/uploads/'.ltrim(substr($p, strlen('/storage/')), '/');
+        }
 
         return str_starts_with($p, '/') || str_starts_with($p, 'http')
             ? $p
-            : '/storage/'.ltrim($p, '/');
+            : '/uploads/'.ltrim($p, '/');
     }
 
     public function breadcrumbs(): array

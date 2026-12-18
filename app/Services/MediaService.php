@@ -17,15 +17,21 @@ use Illuminate\Support\Str;
 class MediaService
 {
     public const ALLOWED_MIMES = [
-        'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml',
-        'video/mp4', 'video/webm', 'application/pdf',
+        'image/jpeg', 'image/jpg', 'image/pjpeg',
+        'image/png', 'image/x-png',
+        'image/webp', 'image/avif', 'image/gif', 'image/svg+xml',
+        'video/mp4', 'video/webm',
+        'application/pdf', 'application/x-pdf', 'application/acrobat', 'applications/vnd.pdf',
     ];
 
     public const MIME_TO_SAFE_EXT = [
         'image/jpeg' => 'jpg',
         'image/jpg' => 'jpg',
+        'image/pjpeg' => 'jpg',
         'image/png' => 'png',
+        'image/x-png' => 'png',
         'image/webp' => 'webp',
+        'image/avif' => 'avif',
         'image/gif' => 'gif',
         'image/svg+xml' => 'svg',
         'image/x-icon' => 'ico',
@@ -33,6 +39,9 @@ class MediaService
         'video/mp4' => 'mp4',
         'video/webm' => 'webm',
         'application/pdf' => 'pdf',
+        'application/x-pdf' => 'pdf',
+        'application/acrobat' => 'pdf',
+        'applications/vnd.pdf' => 'pdf',
     ];
 
     public static function sanitizeSvgContent(string $svg): string
@@ -48,15 +57,31 @@ class MediaService
 
     public function upload(UploadedFile $file, ?int $folderId = null, ?string $altText = null, bool $isDemo = false): MediaFile
     {
-        $mime = strtolower((string) ($file->getMimeType() ?: $file->getClientMimeType()));
-        if (! in_array($mime, self::ALLOWED_MIMES, true)) {
+        if (! $file->isValid()) {
             throw \Illuminate\Validation\ValidationException::withMessages([
-                'file' => 'Unsupported or unsafe file MIME type.',
+                'file' => 'Upload failed (PHP error code '.$file->getError().'): file may exceed server upload_max_filesize or post_max_size.',
             ]);
         }
 
         $clientExt = strtolower((string) $file->getClientOriginalExtension());
-        $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'mp4', 'webm', 'pdf'];
+        $mime = strtolower((string) ($file->getMimeType() ?: $file->getClientMimeType()));
+
+        // Normalize PDFs whose server finfo reports application/octet-stream or x-pdf while starting with %PDF-
+        if ($clientExt === 'pdf' || in_array($mime, ['application/x-pdf', 'application/acrobat', 'applications/vnd.pdf'], true)) {
+            $realPath = $file->getRealPath();
+            $magic = ($realPath && is_readable($realPath)) ? (string) @file_get_contents($realPath, false, null, 0, 5) : '';
+            if (str_starts_with($magic, '%PDF-') || $mime === 'application/pdf') {
+                $mime = 'application/pdf';
+            }
+        }
+
+        if (! in_array($mime, self::ALLOWED_MIMES, true)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'file' => "Unsupported or unsafe file MIME type ({$mime}). Allowed: JPG, PNG, WebP, AVIF, GIF, SVG, MP4, WebM, PDF.",
+            ]);
+        }
+
+        $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif', 'svg', 'mp4', 'webm', 'pdf'];
         $ext = self::MIME_TO_SAFE_EXT[$mime] ?? (in_array($clientExt, $allowedExts, true) ? $clientExt : 'bin');
         if ($ext === 'bin') {
             throw \Illuminate\Validation\ValidationException::withMessages([
@@ -110,13 +135,15 @@ class MediaService
     {
         $url = $media->url();
         $rel = $media->path;
+        $legacyUrl = '/storage/'.ltrim($rel, '/');
+        $candidates = array_values(array_unique([$url, $legacyUrl, $rel]));
 
-        return ProductImage::where('media_file_id', $media->id)->orWhereIn('path', [$url, $rel])->count()
-            + Product::whereIn('featured_image', [$url, $rel])->count()
-            + Category::whereIn('image_path', [$url, $rel])->orWhereIn('banner_path', [$url, $rel])->count()
-            + Collection::whereIn('image_path', [$url, $rel])->orWhereIn('banner_path', [$url, $rel])->count()
-            + CmsPage::whereIn('featured_image', [$url, $rel])->count()
-            + BlogPost::whereIn('featured_image', [$url, $rel])->count();
+        return ProductImage::where('media_file_id', $media->id)->orWhereIn('path', $candidates)->count()
+            + Product::whereIn('featured_image', $candidates)->count()
+            + Category::whereIn('image_path', $candidates)->orWhereIn('banner_path', $candidates)->count()
+            + Collection::whereIn('image_path', $candidates)->orWhereIn('banner_path', $candidates)->count()
+            + CmsPage::whereIn('featured_image', $candidates)->count()
+            + BlogPost::whereIn('featured_image', $candidates)->count();
     }
 
     public function delete(MediaFile $media, bool $force = false): bool

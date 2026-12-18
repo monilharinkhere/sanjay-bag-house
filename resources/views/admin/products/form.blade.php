@@ -227,29 +227,42 @@
                 </div>
             </div>
 
-            <!-- Images, Video & Specifications -->
+            <!-- Images, Video, PDF Brochure & Specifications -->
             <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5">
-                <h2 class="font-semibold text-base">Media Gallery & Technical Specifications</h2>
+                <h2 class="font-semibold text-base">Media Gallery, Brochure PDF & Technical Specifications</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold mb-1">Primary Featured Image URL</label>
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold">Primary Featured Image (Upload or URL)</label>
+                        <input type="file" name="featured_image_file" accept="image/*" class="w-full text-xs file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white file:font-semibold">
                         <input type="text" name="featured_image" value="{{ old('featured_image', $product->featured_image) }}" placeholder="/storage/..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-xs">
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold mb-1">Product Video URL (MP4 / Embed)</label>
-                        <input type="text" name="video_url" value="{{ old('video_url', $product->video_url) }}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-xs">
+                    <div class="space-y-1.5">
+                        <label class="block text-xs font-semibold">Product Video (Upload MP4/WebM or URL)</label>
+                        <input type="file" name="video_file" accept="video/mp4,video/webm" class="w-full text-xs file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white file:font-semibold">
+                        <input type="text" name="video_url" value="{{ old('video_url', $product->video_url) }}" placeholder="/storage/... or YouTube/Vimeo URL" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-xs">
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1">Upload Additional Gallery Images</label>
-                    <input type="file" name="gallery_files[]" multiple accept="image/*" class="text-xs">
-                    @if($product->exists && $product->images->isNotEmpty())
-                        <div class="flex flex-wrap gap-3 mt-3">
-                            @foreach($product->images as $img)
-                                <img src="{{ $img->url() }}" class="w-16 h-20 rounded-lg object-cover border border-slate-200 dark:border-slate-700">
-                            @endforeach
-                        </div>
-                    @endif
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Upload Additional Gallery Images</label>
+                        <input type="file" name="gallery_files[]" multiple accept="image/*" class="w-full text-xs file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white file:font-semibold">
+                        @if($product->exists && $product->images->isNotEmpty())
+                            <div class="flex flex-wrap gap-3 mt-3">
+                                @foreach($product->images as $img)
+                                    <img src="{{ $img->url() }}" class="w-16 h-20 rounded-lg object-cover border border-slate-200 dark:border-slate-700">
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Product Brochure / Spec Sheet / Care Guide (PDF)</label>
+                        <input type="file" name="brochure_file" accept="application/pdf,.pdf" class="w-full text-xs file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-rose-600 file:text-white file:font-semibold">
+                        @if(!empty(($product->specifications ?? [])['Product Brochure PDF']))
+                            <a href="{{ $product->specifications['Product Brochure PDF'] }}" target="_blank" class="inline-flex items-center gap-1.5 mt-2 text-xs font-semibold text-rose-600 hover:underline">
+                                📄 View Attached Brochure PDF ↗
+                            </a>
+                        @endif
+                    </div>
                 </div>
 
                 <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">

@@ -47,11 +47,18 @@ final class ZeroConfigBootstrap
             }
         }
 
-        // Automatically link public/storage -> storage/app/public if symlinks are supported on this host
+        // Automatically link public/storage -> ../storage/app/public (repairing broken/foreign symlinks after migration)
         $publicStorage = $basePath.'/public/storage';
         $targetStorage = $basePath.'/storage/app/public';
-        if (! file_exists($publicStorage) && is_dir($targetStorage) && function_exists('symlink')) {
-            @symlink($targetStorage, $publicStorage);
+        if (is_link($publicStorage)) {
+            $resolvedLink = @realpath($publicStorage);
+            $resolvedTarget = @realpath($targetStorage);
+            if ($resolvedLink === false || ($resolvedTarget !== false && $resolvedLink !== $resolvedTarget)) {
+                @unlink($publicStorage);
+            }
+        }
+        if (! file_exists($publicStorage) && ! is_link($publicStorage) && is_dir($targetStorage) && function_exists('symlink')) {
+            @symlink('../storage/app/public', $publicStorage);
         }
     }
 

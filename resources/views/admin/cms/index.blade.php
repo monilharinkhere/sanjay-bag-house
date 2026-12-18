@@ -17,7 +17,7 @@
 
     @if($tab === 'pages')
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
-            <form method="POST" action="{{ route('admin.cms.pages.save') }}" class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+            <form method="POST" action="{{ route('admin.cms.pages.save') }}" enctype="multipart/form-data" class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
                 @csrf
                 @if($editPage)<input type="hidden" name="id" value="{{ $editPage->id }}">@endif
                 <h2 class="font-bold text-sm">{{ $editPage ? 'Edit Page: '.$editPage->title : 'Create CMS / Policy Page' }}</h2>
@@ -36,8 +36,18 @@
                     </select>
                 </div>
                 <input type="text" name="excerpt" value="{{ $editPage?->excerpt }}" placeholder="Short Lead / Excerpt" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <div>
+                        <label class="block font-semibold mb-1">Banner Image (Optional)</label>
+                        <input type="file" name="featured_image_file" accept="image/*" class="w-full text-[11px]">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Embed PDF Catalogue / Policy</label>
+                        <input type="file" name="attachment_pdf" accept="application/pdf,.pdf" class="w-full text-[11px]">
+                    </div>
+                </div>
                 <textarea name="content" rows="8" placeholder="HTML / Rich Page Body..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 font-mono">{{ $editPage?->content }}</textarea>
-                <button class="w-full py-2.5 rounded-xl bg-amber-600 text-white font-semibold">{{ $editPage ? 'Update Page' : 'Publish Page' }}</button>
+                <button class="w-full py-2.5 rounded-xl bg-amber-600 text-white font-semibold cursor-pointer">{{ $editPage ? 'Update Page' : 'Publish Page' }}</button>
             </form>
 
             <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
@@ -64,7 +74,7 @@
         </div>
     @elseif($tab === 'blog')
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs">
-            <form method="POST" action="{{ route('admin.cms.posts.save') }}" class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+            <form method="POST" action="{{ route('admin.cms.posts.save') }}" enctype="multipart/form-data" class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
                 @csrf
                 @if($editPost)<input type="hidden" name="id" value="{{ $editPost->id }}">@endif
                 <h2 class="font-bold text-sm">{{ $editPost ? 'Edit Essay' : 'Publish Journal Essay' }}</h2>
@@ -73,10 +83,17 @@
                     <input type="text" name="category_name" value="{{ $editPost?->category_name ?? 'Craftsmanship' }}" required placeholder="Category" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2">
                     <select name="status" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2"><option value="published">Published</option><option value="draft">Draft</option></select>
                 </div>
-                <input type="text" name="featured_image" value="{{ $editPost?->featured_image }}" placeholder="Featured Image URL / Storage Path" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2">
+                <div class="space-y-1.5">
+                    <input type="file" name="featured_image_file" accept="image/*" class="w-full text-[11px]">
+                    <input type="text" name="featured_image" value="{{ $editPost?->featured_image }}" placeholder="Featured Image URL / Storage Path (or upload above)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Attach PDF Document (Optional)</label>
+                    <input type="file" name="attachment_pdf" accept="application/pdf,.pdf" class="w-full text-[11px]">
+                </div>
                 <input type="text" name="excerpt" value="{{ $editPost?->excerpt }}" placeholder="Summary Excerpt" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2">
                 <textarea name="content" rows="7" required placeholder="Article Content (HTML supported)..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2">{{ $editPost?->content }}</textarea>
-                <button class="w-full py-2.5 rounded-xl bg-amber-600 text-white font-semibold">Save Journal Essay</button>
+                <button class="w-full py-2.5 rounded-xl bg-amber-600 text-white font-semibold cursor-pointer">Save Journal Essay</button>
             </form>
             <div class="lg:col-span-7 space-y-3">
                 @foreach($posts as $post)

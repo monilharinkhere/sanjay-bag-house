@@ -464,4 +464,89 @@ class ProductionAuditIntegrityTest extends TestCase
             $this->assertStringNotContainsString('SQLSTATE', $html);
         }
     }
+
+    public function test_uploaded_pdfs_and_images_load_reliably_even_without_storage_symlink(): void
+    {
+        (new CoreSystemSeeder)->run();
+        $admin = User::where('is_admin', true)->firstOrFail();
+        $this->actingAs($admin);
+
+        $pdfBytes = "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n";
+        $pdfUpload = \Illuminate\Http\UploadedFile::fake()->createWithContent('atelier-care-guide.pdf', $pdfBytes);
+        $imgUpload = \Illuminate\Http\UploadedFile::fake()->image('bespoke-folio.jpg', 640, 480);
+
+        // 1) Upload both PDF and image via Media Library
+        $this->post('/admin/media', [
+            'files' => [$pdfUpload, $imgUpload],
+            'alt_text' => 'Atelier Care Guide & Folio',
+        ])->assertRedirect();
+
+        $pdfMedia = \App\Models\MediaFile::where('file_type', 'document')->latest('id')->firstOrFail();
+        $imgMedia = \App\Models\MediaFile::where('file_type', 'image')->latest('id')->firstOrFail();
+
+        $this->assertSame('application/pdf', $pdfMedia->mime_type);
+        $this->assertStringStartsWith('/uploads/media/', $pdfMedia->url());
+        $this->assertStringStartsWith('/uploads/media/', $imgMedia->url());
+
+        // 2) Simulate shared hosting where public/storage symlink is disabled or missing
+        $publicStorage = public_path('storage');
+        if (is_link($publicStorage)) {
+            @unlink($publicStorage);
+        }
+
+        try {
+            // PDF serves inline with application/pdf on /uploads/* AND legacy /storage/*
+            $pdfResp = $this->get($pdfMedia->url());
+            $pdfResp->assertOk();
+            $this->assertStringContainsString('application/pdf', (string) $pdfResp->headers->get('Content-Type'));
+            $this->assertStringContainsString('inline', (string) $pdfResp->headers->get('Content-Disposition'));
+
+            $legacyStorageUrl = '/storage/'.ltrim($pdfMedia->path, '/');
+            $this->get($legacyStorageUrl)->assertOk();
+
+            // ?download=1 forces attachment download
+            $dlResp = $this->get($pdfMedia->url().'?download=1');
+            $dlResp->assertOk();
+            $this->assertStringContainsString('attachment', (string) $dlResp->headers->get('Content-Disposition'));
+
+            // Uploaded image serves with image/jpeg
+            $imgResp = $this->get($imgMedia->url());
+            $imgResp->assertOk();
+            $this->assertStringContainsString('image/jpeg', (string) $imgResp->headers->get('Content-Type'));
+
+            // Path traversal is strictly rejected
+            $this->get('/uploads/../../.env')->assertNotFound();
+            $this->get('/storage/../../.env')->assertNotFound();
+
+            // 3) Product brochure PDF + primary featured image upload works end-to-end
+            $brochureUpload = \Illuminate\Http\UploadedFile::fake()->createWithContent('spec-sheet.pdf', $pdfBytes);
+            $primaryImg = \Illuminate\Http\UploadedFile::fake()->image('trunk-hero.png', 500, 500);
+
+            $this->post('/admin/products', [
+                'name' => 'Grand Continental Trunk',
+                'sku' => 'SBH-TRK-900',
+                'product_type' => 'simple',
+                'status' => 'published',
+                'visibility' => 'visible',
+                'regular_price' => 32900,
+                'tax_class' => 'standard',
+                'stock_quantity' => 5,
+                'low_stock_threshold' => 1,
+                'featured_image_file' => $primaryImg,
+                'brochure_file' => $brochureUpload,
+            ])->assertRedirect(route('admin.products.index'));
+
+            $trunk = Product::where('sku', 'SBH-TRK-900')->firstOrFail();
+            $this->assertStringStartsWith('/uploads/media/', (string) $trunk->featured_image);
+            $this->assertArrayHasKey('Product Brochure PDF', $trunk->specifications ?? []);
+
+            $pdpResp = $this->get(route('product.show', $trunk->slug));
+            $pdpResp->assertOk();
+            $pdpResp->assertSee('View / Download PDF');
+        } finally {
+            if (! file_exists($publicStorage) && ! is_link($publicStorage) && function_exists('symlink')) {
+                @symlink('../storage/app/public', $publicStorage);
+            }
+        }
+    }
 }

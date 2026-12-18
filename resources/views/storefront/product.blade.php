@@ -266,9 +266,22 @@
 
                 <div x-show="tab === 'specs'" class="space-y-2 text-xs">
                     @forelse(($product->specifications ?? []) as $sk => $sv)
-                        <div class="flex justify-between py-2 border-b border-[#E4EAE1]">
-                            <span class="theme-muted">{{ is_array($sv) ? ($sv['label'] ?? $sv['key'] ?? $sk) : $sk }}</span>
-                            <span class="font-semibold text-right">{{ is_array($sv) ? ($sv['value'] ?? '') : $sv }}</span>
+                        @php
+                            $specLabel = is_array($sv) ? ($sv['label'] ?? $sv['key'] ?? $sk) : $sk;
+                            $specValue = (string) (is_array($sv) ? ($sv['value'] ?? '') : $sv);
+                            $isPdfSpec = str_ends_with(strtolower(parse_url($specValue, PHP_URL_PATH) ?: $specValue), '.pdf');
+                        @endphp
+                        <div class="flex items-center justify-between py-2 border-b border-[#E4EAE1] gap-3">
+                            <span class="theme-muted">{{ $specLabel }}</span>
+                            @if($isPdfSpec)
+                                <a href="{{ $specValue }}" target="_blank" rel="noopener"
+                                   class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141F17] text-[#F2F1EC] font-tech text-[10px] uppercase tracking-wider font-bold hover:opacity-90">
+                                    <span>📄 View / Download PDF</span>
+                                    <span>↗</span>
+                                </a>
+                            @else
+                                <span class="font-semibold text-right">{{ $specValue }}</span>
+                            @endif
                         </div>
                     @empty
                         <p class="theme-muted">Precision crafted to house standards.</p>

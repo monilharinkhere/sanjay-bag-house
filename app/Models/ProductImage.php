@@ -28,8 +28,12 @@ class ProductImage extends Model
 
     public function url(): string
     {
+        if (str_starts_with($this->path, '/storage/')) {
+            return '/uploads/'.ltrim(substr($this->path, strlen('/storage/')), '/');
+        }
+
         return str_starts_with($this->path, '/') || str_starts_with($this->path, 'http')
             ? $this->path
-            : '/storage/'.ltrim($this->path, '/');
+            : '/uploads/'.ltrim($this->path, '/');
     }
 }

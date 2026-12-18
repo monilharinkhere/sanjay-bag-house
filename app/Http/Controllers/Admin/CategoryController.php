@@ -75,7 +75,7 @@ class CategoryController extends Controller
         return back()->with('success', "Category '{$category->name}' created.");
     }
 
-    public function updateCategory(Request $request, Category $category): RedirectResponse
+    public function updateCategory(Request $request, Category $category, MediaService $mediaService): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -88,6 +88,13 @@ class CategoryController extends Controller
             'meta_title' => ['nullable', 'string', 'max:180'],
             'meta_description' => ['nullable', 'string', 'max:320'],
         ]);
+
+        if ($request->hasFile('image_file') && $request->file('image_file')->isValid()) {
+            $data['image_path'] = $mediaService->upload($request->file('image_file'), null, $data['name'])->url();
+        }
+        if ($request->hasFile('banner_file') && $request->file('banner_file')->isValid()) {
+            $data['banner_path'] = $mediaService->upload($request->file('banner_file'), null, $data['name'].' Banner')->url();
+        }
 
         $parentId = ($data['parent_id'] ?? null) == $category->id ? null : (($data['parent_id'] ?? null) ?: null);
 
@@ -120,7 +127,7 @@ class CategoryController extends Controller
         return back()->with('success', "Category '{$name}' deleted.");
     }
 
-    public function storeCollection(Request $request): RedirectResponse
+    public function storeCollection(Request $request, MediaService $mediaService): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -135,6 +142,10 @@ class CategoryController extends Controller
             'meta_title' => ['nullable', 'string', 'max:180'],
             'meta_description' => ['nullable', 'string', 'max:320'],
         ]);
+
+        if ($request->hasFile('image_file') && $request->file('image_file')->isValid()) {
+            $data['image_path'] = $mediaService->upload($request->file('image_file'), null, $data['name'])->url();
+        }
 
         $slug = Str::slug($data['name']);
         if (Collection::where('slug', $slug)->exists()) {
@@ -184,7 +195,7 @@ class CategoryController extends Controller
         return back()->with('success', "Collection '{$name}' deleted.");
     }
 
-    public function storeBrand(Request $request): RedirectResponse
+    public function storeBrand(Request $request, MediaService $mediaService): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -192,6 +203,10 @@ class CategoryController extends Controller
             'logo_path' => ['nullable', 'string', 'max:255'],
             'sort_order' => ['nullable', 'integer'],
         ]);
+
+        if ($request->hasFile('logo_file') && $request->file('logo_file')->isValid()) {
+            $data['logo_path'] = $mediaService->upload($request->file('logo_file'), null, $data['name'].' Logo')->url();
+        }
 
         $slug = Str::slug($data['name']);
         if (Brand::where('slug', $slug)->exists()) {
@@ -216,7 +231,7 @@ class CategoryController extends Controller
         return back()->with('success', "Brand '{$data['name']}' added.");
     }
 
-    public function updateBrand(Request $request, Brand $brand): RedirectResponse
+    public function updateBrand(Request $request, Brand $brand, MediaService $mediaService): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -224,6 +239,10 @@ class CategoryController extends Controller
             'logo_path' => ['nullable', 'string', 'max:255'],
             'sort_order' => ['nullable', 'integer'],
         ]);
+
+        if ($request->hasFile('logo_file') && $request->file('logo_file')->isValid()) {
+            $data['logo_path'] = $mediaService->upload($request->file('logo_file'), null, $data['name'].' Logo')->url();
+        }
 
         $visible = $request->has('is_visible')
             ? $request->boolean('is_visible')

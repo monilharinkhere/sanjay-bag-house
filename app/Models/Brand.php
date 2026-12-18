@@ -54,9 +54,12 @@ class Brand extends Model
         if (! $this->logo_path) {
             return null;
         }
+        if (str_starts_with($this->logo_path, '/storage/')) {
+            return '/uploads/'.ltrim(substr($this->logo_path, strlen('/storage/')), '/');
+        }
 
         return str_starts_with($this->logo_path, '/') || str_starts_with($this->logo_path, 'http')
             ? $this->logo_path
-            : '/storage/'.ltrim($this->logo_path, '/');
+            : '/uploads/'.ltrim($this->logo_path, '/');
     }
 }

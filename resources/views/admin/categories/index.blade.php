@@ -93,7 +93,7 @@
                         </div>
                     </div>
 
-                    <form x-cloak x-show="editing" method="POST" action="{{ route('admin.categories.update', $cat) }}" class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <form x-cloak x-show="editing" method="POST" action="{{ route('admin.categories.update', $cat) }}" enctype="multipart/form-data" class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                         @csrf @method('PUT')
                         <input type="text" name="name" value="{{ $cat->name }}" required class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2">
                         <select name="layout_style" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2">
@@ -103,9 +103,12 @@
                         </select>
                         <input type="number" name="sort_order" value="{{ $cat->sort_order }}" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2">
                         <input type="text" name="description" value="{{ $cat->description }}" placeholder="Description" class="sm:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2">
-                        <div class="flex items-center justify-between">
-                            <label class="inline-flex items-center gap-1"><input type="checkbox" name="is_visible" value="1" @checked($cat->is_visible)> Visible</label>
-                            <label class="inline-flex items-center gap-1"><input type="checkbox" name="is_featured" value="1" @checked($cat->is_featured)> Featured</label>
+                        <input type="file" name="image_file" accept="image/*" class="text-xs">
+                        <div class="sm:col-span-3 flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <label class="inline-flex items-center gap-1"><input type="checkbox" name="is_visible" value="1" @checked($cat->is_visible)> Visible</label>
+                                <label class="inline-flex items-center gap-1"><input type="checkbox" name="is_featured" value="1" @checked($cat->is_featured)> Featured</label>
+                            </div>
                             <button class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold">Update</button>
                         </div>
                     </form>
@@ -118,7 +121,7 @@
 
     <!-- Collections Tab -->
     <div x-cloak x-show="tab === 'collections'" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <form x-data="{ colType: 'manual' }" method="POST" action="{{ route('admin.collections.store') }}"
+        <form x-data="{ colType: 'manual' }" method="POST" action="{{ route('admin.collections.store') }}" enctype="multipart/form-data"
               class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3.5 h-fit">
             @csrf
             <h2 class="font-semibold text-base">Create Collection</h2>
@@ -187,11 +190,15 @@
 
     <!-- Brands Tab -->
     <div x-cloak x-show="tab === 'brands'" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <form method="POST" action="{{ route('admin.brands.store') }}" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3.5 h-fit">
+        <form method="POST" action="{{ route('admin.brands.store') }}" enctype="multipart/form-data" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3.5 h-fit">
             @csrf
             <h2 class="font-semibold text-base">Add Brand / Atelier Line</h2>
             <input type="text" name="name" required placeholder="Brand Name" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm">
             <textarea name="description" rows="2" placeholder="Heritage summary" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-xs"></textarea>
+            <div>
+                <label class="block text-xs font-medium mb-1">Brand Logo (Upload Image or SVG)</label>
+                <input type="file" name="logo_file" accept="image/*" class="text-xs">
+            </div>
             <label class="inline-flex items-center gap-2 text-xs"><input type="checkbox" name="is_featured" value="1" checked> Featured Brand</label>
             <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 text-white text-xs font-semibold">Save Brand</button>
         </form>

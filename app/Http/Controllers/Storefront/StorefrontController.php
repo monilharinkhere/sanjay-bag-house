@@ -22,8 +22,12 @@ use Illuminate\View\View;
 
 class StorefrontController extends Controller
 {
-    public function home(Request $request, BuilderService $builder): View
+    public function home(Request $request, BuilderService $builder): View|RedirectResponse
     {
+        if (! app()->environment('testing') && ! \App\Support\InstallerState::isInstalled()) {
+            return redirect()->route('install.index');
+        }
+
         $pageKey = (string) $request->query('builder_page', 'home');
         if ($pageKey === 'home') {
             $builder->seedDefaultHomeLayout();

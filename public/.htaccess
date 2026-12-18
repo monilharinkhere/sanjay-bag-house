@@ -27,8 +27,20 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
+<IfModule mod_mime.c>
+    AddType application/pdf .pdf
+    AddType image/webp .webp
+    AddType image/avif .avif
+    AddType image/svg+xml .svg
+    AddType video/mp4 .mp4
+    AddType video/webm .webm
+</IfModule>
+
 <IfModule mod_headers.c>
-    <FilesMatch "\.(css|js|mjs|woff2?|ttf|otf|svg|png|jpe?g|webp|gif|ico)$">
-        Header set Cache-Control "public, max-age=31536000, immutable"
+    <FilesMatch "\.(css|js|mjs|woff2?|ttf|otf|svg|png|jpe?g|webp|avif|gif|ico|pdf|mp4|webm)$">
+        Header set Cache-Control "public, max-age=31536000"
+    </FilesMatch>
+    <FilesMatch "\.pdf$">
+        Header set Content-Disposition "inline"
     </FilesMatch>
 </IfModule>

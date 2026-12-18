@@ -8,6 +8,7 @@ use App\Models\CmsPage;
 use App\Models\ContactSubmission;
 use App\Models\Faq;
 use App\Services\AuditLogService;
+use App\Services\MediaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,7 +40,7 @@ class CmsController extends Controller
         ));
     }
 
-    public function savePage(Request $request, AuditLogService $audit): RedirectResponse
+    public function savePage(Request $request, AuditLogService $audit, MediaService $mediaService): RedirectResponse
     {
         $id = $request->input('id');
         $data = $request->validate([
@@ -50,9 +51,31 @@ class CmsController extends Controller
             'status' => ['required', 'in:published,draft'],
             'excerpt' => ['nullable', 'string', 'max:600'],
             'content' => ['nullable', 'string'],
-            'meta_title' => ['nullable', 'string', 'max:190'],
+            'featured_image' => ['nullable', 'string', 'max:255'],
+            'meta_title' => ['nullable', 'string', 'max:180'],
             'meta_description' => ['nullable', 'string', 'max:320'],
         ]);
+
+        if ($request->hasFile('featured_image_file') && $request->file('featured_image_file')->isValid()) {
+            $data['featured_image'] = $mediaService->upload($request->file('featured_image_file'), null, $data['title'])->url();
+        }
+
+        if ($request->hasFile('attachment_pdf') && $request->file('attachment_pdf')->isValid()) {
+            $pdf = $mediaService->upload($request->file('attachment_pdf'), null, $data['title'].' Document');
+            $pdfUrl = e($pdf->url());
+            $pdfName = e($pdf->original_name);
+            $embedHtml = "\n<div class=\"my-6 rounded-2xl border border-[#D2D7CD] bg-white p-5 space-y-4\">"
+                ."<div class=\"flex flex-wrap items-center justify-between gap-3\">"
+                ."<strong class=\"text-sm\">📄 {$pdfName}</strong>"
+                ."<div class=\"flex items-center gap-2\">"
+                ."<a href=\"{$pdfUrl}\" target=\"_blank\" rel=\"noopener\" class=\"px-4 py-2 rounded-full bg-[#141F17] text-[#F2F1EC] text-xs font-bold uppercase tracking-wider\">Open PDF ↗</a>"
+                ."<a href=\"{$pdfUrl}?download=1\" class=\"px-4 py-2 rounded-full border border-[#D2D7CD] text-xs font-bold uppercase tracking-wider\">Download</a>"
+                ."</div></div>"
+                ."<object data=\"{$pdfUrl}\" type=\"application/pdf\" class=\"w-full h-[560px] rounded-xl border border-[#E5E8E0]\">"
+                ."<p class=\"p-4 text-sm\"><a href=\"{$pdfUrl}\" target=\"_blank\" rel=\"noopener\">Click here to view or download {$pdfName}</a>.</p>"
+                ."</object></div>";
+            $data['content'] = rtrim((string) ($data['content'] ?? '')).$embedHtml;
+        }
 
         $slug = Str::slug(($data['slug'] ?? '') ?: $data['title']);
         $payload = array_merge($data, [
@@ -76,7 +99,7 @@ class CmsController extends Controller
         return back()->with('success', 'CMS page deleted.');
     }
 
-    public function savePost(Request $request, AuditLogService $audit): RedirectResponse
+    public function savePost(Request $request, AuditLogService $audit, MediaService $mediaService): RedirectResponse
     {
         $id = $request->input('id');
         $data = $request->validate([
@@ -88,9 +111,20 @@ class CmsController extends Controller
             'featured_image' => ['nullable', 'string', 'max:255'],
             'reading_time_minutes' => ['nullable', 'integer', 'min:1', 'max:60'],
             'status' => ['required', 'in:published,draft'],
-            'meta_title' => ['nullable', 'string', 'max:190'],
+            'meta_title' => ['nullable', 'string', 'max:180'],
             'meta_description' => ['nullable', 'string', 'max:320'],
         ]);
+
+        if ($request->hasFile('featured_image_file') && $request->file('featured_image_file')->isValid()) {
+            $data['featured_image'] = $mediaService->upload($request->file('featured_image_file'), null, $data['title'])->url();
+        }
+
+        if ($request->hasFile('attachment_pdf') && $request->file('attachment_pdf')->isValid()) {
+            $pdf = $mediaService->upload($request->file('attachment_pdf'), null, $data['title'].' Document');
+            $pdfUrl = e($pdf->url());
+            $pdfName = e($pdf->original_name);
+            $data['content'] .= "\n<p><a href=\"{$pdfUrl}\" target=\"_blank\" rel=\"noopener\"><strong>📄 View / Download {$pdfName} (PDF) ↗</strong></a></p>";
+        }
 
         $payload = array_merge($data, [
             'slug' => Str::slug(($data['slug'] ?? '') ?: $data['title']),

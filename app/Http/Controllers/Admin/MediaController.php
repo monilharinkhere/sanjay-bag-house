@@ -57,9 +57,17 @@ class MediaController extends Controller
 
     public function store(Request $request, MediaService $mediaService): RedirectResponse|JsonResponse
     {
+        if ($request->hasFile('files')) {
+            foreach ((array) $request->file('files') as $rawFile) {
+                if ($rawFile && ! $rawFile->isValid()) {
+                    return back()->with('error', 'One or more files could not be uploaded because they exceed PHP upload_max_filesize ('.ini_get('upload_max_filesize').'). Maximum recommended per file: 20 MB.');
+                }
+            }
+        }
+
         $request->validate([
             'files' => ['required', 'array', 'min:1'],
-            'files.*' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,svg,mp4,webm,pdf', 'max:20480'],
+            'files.*' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,avif,gif,svg,mp4,webm,pdf', 'max:25600'],
             'folder_id' => ['nullable', 'integer', 'exists:media_folders,id'],
             'alt_text' => ['nullable', 'string', 'max:200'],
         ]);

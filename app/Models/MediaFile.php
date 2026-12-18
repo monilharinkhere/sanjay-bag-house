@@ -38,11 +38,14 @@ class MediaFile extends Model
 
     public function url(): string
     {
+        if (str_starts_with($this->path, '/storage/')) {
+            return '/uploads/'.ltrim(substr($this->path, strlen('/storage/')), '/');
+        }
         if (str_starts_with($this->path, 'http://') || str_starts_with($this->path, 'https://') || str_starts_with($this->path, '/')) {
             return $this->path;
         }
 
-        return '/storage/'.ltrim($this->path, '/');
+        return '/uploads/'.ltrim($this->path, '/');
     }
 
     public function webpUrl(): ?string
@@ -50,8 +53,14 @@ class MediaFile extends Model
         if (! $this->webp_path) {
             return null;
         }
+        if (str_starts_with($this->webp_path, '/storage/')) {
+            return '/uploads/'.ltrim(substr($this->webp_path, strlen('/storage/')), '/');
+        }
+        if (str_starts_with($this->webp_path, '/')) {
+            return $this->webp_path;
+        }
 
-        return '/storage/'.ltrim($this->webp_path, '/');
+        return '/uploads/'.ltrim($this->webp_path, '/');
     }
 
     public function humanSize(): string

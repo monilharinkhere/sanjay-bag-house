@@ -10,6 +10,7 @@ use App\Models\PageSection;
 use App\Models\SectionTemplate;
 use App\Services\AuditLogService;
 use App\Services\BuilderService;
+use App\Services\MediaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -77,10 +78,17 @@ class BuilderController extends Controller
             ->with('success', "Added '{$def['label']}' section to draft.");
     }
 
-    public function updateSection(Request $request, PageSection $section, BuilderService $builder): RedirectResponse
+    public function updateSection(Request $request, PageSection $section, BuilderService $builder, MediaService $mediaService): RedirectResponse
     {
         $incomingContent = $request->input('content', []);
         $existingContent = $section->content ?? [];
+
+        if ($request->hasFile('image_file') && $request->file('image_file')->isValid()) {
+            $incomingContent['image_url'] = $mediaService->upload($request->file('image_file'), null, $section->title)->url();
+        }
+        if ($request->hasFile('video_file') && $request->file('video_file')->isValid()) {
+            $incomingContent['video_url'] = $mediaService->upload($request->file('video_file'), null, $section->title.' Video')->url();
+        }
 
         if ($request->filled('items_json')) {
             $decoded = json_decode((string) $request->input('items_json'), true);

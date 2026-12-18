@@ -156,7 +156,7 @@
                     $ds = $activeSection->design ?? [];
                     $repeaterData = $dc['slides'] ?? $dc['tiles'] ?? $dc['clients'] ?? $dc['items'] ?? null;
                 @endphp
-                <form method="POST" action="{{ route('admin.builder.update', $activeSection) }}" class="space-y-4 text-xs">
+                <form method="POST" action="{{ route('admin.builder.update', $activeSection) }}" enctype="multipart/form-data" class="space-y-4 text-xs">
                     @csrf @method('PUT')
                     <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                         <div>
@@ -211,8 +211,13 @@
 
                         @foreach(['image_url' => 'Featured Image URL', 'video_url' => 'Video MP4 URL', 'ends_at' => 'Countdown End ISO Date'] as $mk => $ml)
                             @if(array_key_exists($mk, $dc))
-                                <div>
-                                    <label class="block font-medium mb-1">{{ $ml }}</label>
+                                <div class="space-y-1">
+                                    <label class="block font-medium">{{ $ml }}</label>
+                                    @if($mk === 'image_url')
+                                        <input type="file" name="image_file" accept="image/*" class="w-full text-[11px]">
+                                    @elseif($mk === 'video_url')
+                                        <input type="file" name="video_file" accept="video/mp4,video/webm" class="w-full text-[11px]">
+                                    @endif
                                     <input type="text" name="content[{{ $mk }}]" value="{{ $dc[$mk] }}" placeholder="/storage/..." class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2.5 py-1.5">
                                 </div>
                             @endif

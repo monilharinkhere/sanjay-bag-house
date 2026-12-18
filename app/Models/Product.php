@@ -197,9 +197,13 @@ class Product extends Model
             return '/images/placeholder-product.svg';
         }
 
+        if (str_starts_with($p, '/storage/')) {
+            return '/uploads/'.ltrim(substr($p, strlen('/storage/')), '/');
+        }
+
         $url = str_starts_with($p, '/') || str_starts_with($p, 'http')
             ? $p
-            : '/storage/'.ltrim($p, '/');
+            : '/uploads/'.ltrim($p, '/');
 
         if (str_starts_with($url, '/demo-assets/') && ! str_contains($url, '?')) {
             $full = public_path(ltrim($url, '/'));
@@ -234,10 +238,13 @@ class Product extends Model
     {
         if ($this->relationLoaded('images') && $this->images->count() > 1) {
             $p = $this->images->get(1)->path;
+            if (str_starts_with($p, '/storage/')) {
+                return '/uploads/'.ltrim(substr($p, strlen('/storage/')), '/');
+            }
 
             return str_starts_with($p, '/') || str_starts_with($p, 'http')
                 ? $p
-                : '/storage/'.ltrim($p, '/');
+                : '/uploads/'.ltrim($p, '/');
         }
 
         return null;

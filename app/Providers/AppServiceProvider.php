@@ -77,7 +77,7 @@ class AppServiceProvider extends ServiceProvider
 
         if (! $this->app->runningInConsole() && ! $this->app->environment('testing')) {
             try {
-                if (config('database.default') === 'sqlite' && ! Schema::hasTable('users')) {
+                if (config('database.default') === 'sqlite' && ! Schema::hasTable('users') && is_file(database_path('starter.sqlite'))) {
                     \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
                     (new \Database\Seeders\DatabaseSeeder())->run();
                     \App\Support\SchemaAutoUpgrader::markCurrent();
