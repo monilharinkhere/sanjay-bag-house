@@ -38,7 +38,7 @@ Route::get('/storage/{path}', [PublicStorageController::class, 'show'])
     ->where('path', '.*')
     ->name('storage.public');
 
-// Direct 1-click download endpoint when local release package is present in workspace
+// Direct 1-click download endpoints when local release packages are present in workspace
 Route::get('/download-client-installer', function () {
     $package = base_path('releases/new-client-domain-setup.zip');
     abort_unless(is_file($package), 404);
@@ -47,6 +47,24 @@ Route::get('/download-client-installer', function () {
         'Content-Type' => 'application/zip',
     ]);
 })->name('download.client-installer');
+
+Route::get('/download-zero-config', function () {
+    $package = base_path('releases/sanjay-bag-house-zero-config.zip');
+    abort_unless(is_file($package), 404);
+
+    return response()->download($package, 'sanjay-bag-house-zero-config.zip', [
+        'Content-Type' => 'application/zip',
+    ]);
+})->name('download.zero-config');
+
+Route::get('/download-brand-kit', function () {
+    $package = base_path('releases/nsb6-brand-kit.zip');
+    abort_unless(is_file($package), 404);
+
+    return response()->download($package, 'nsb6-brand-kit.zip', [
+        'Content-Type' => 'application/zip',
+    ]);
+})->name('download.brand-kit');
 
 // Guided Production Installer (Strictly locked with HTTP 403 once installed)
 Route::prefix('install')->name('install.')->middleware('throttle:15,1')->group(function () {
